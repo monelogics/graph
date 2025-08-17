@@ -9,12 +9,12 @@ import (
 
 // ExecutionResult represents the result of a graph execution
 type ExecutionResult struct {
-	State           *State
-	ExecutedNodes   []string
-	Errors          []error
-	ExecutionTime   time.Duration
-	CompletedAt     time.Time
-	Success         bool
+	State         *State
+	ExecutedNodes []string
+	Errors        []error
+	ExecutionTime time.Duration
+	CompletedAt   time.Time
+	Success       bool
 }
 
 // NodeExecutor handles the execution of individual nodes
@@ -38,7 +38,7 @@ type Executor struct {
 	state        *State
 	config       ExecutorConfig
 	mu           sync.RWMutex
-	
+
 	// Execution tracking
 	executedNodes []string
 	errors        []error
@@ -47,14 +47,14 @@ type Executor struct {
 
 // ExecutorConfig contains configuration for the executor
 type ExecutorConfig struct {
-	MaxConcurrency    int
-	Timeout           time.Duration
-	EnableCheckpoints bool
+	MaxConcurrency     int
+	Timeout            time.Duration
+	EnableCheckpoints  bool
 	CheckpointInterval time.Duration
-	RetryPolicy       RetryPolicy
-	ErrorHandler      func(error, string, *State) bool // Returns true to continue
-	BeforeNode        func(string, *State)
-	AfterNode         func(string, *State, error)
+	RetryPolicy        RetryPolicy
+	ErrorHandler       func(error, string, *State) bool // Returns true to continue
+	BeforeNode         func(string, *State)
+	AfterNode          func(string, *State, error)
 }
 
 // RetryPolicy defines how to retry failed nodes
@@ -68,9 +68,9 @@ type RetryPolicy struct {
 // DefaultExecutorConfig returns a default configuration
 func DefaultExecutorConfig() ExecutorConfig {
 	return ExecutorConfig{
-		MaxConcurrency: 10,
-		Timeout:        30 * time.Minute,
-		EnableCheckpoints: false,
+		MaxConcurrency:     10,
+		Timeout:            30 * time.Minute,
+		EnableCheckpoints:  false,
 		CheckpointInterval: 5 * time.Minute,
 		RetryPolicy: RetryPolicy{
 			MaxRetries:    3,
@@ -83,13 +83,13 @@ func DefaultExecutorConfig() ExecutorConfig {
 // NewExecutor creates a new executor
 func NewExecutor(graph *Graph[string, Node], config ExecutorConfig) *Executor {
 	return &Executor{
-		graph:        graph,
-		nodeExecutor: &DefaultNodeExecutor{},
-		controlFlow:  NewControlFlow(),
-		state:        NewState(),
-		config:       config,
+		graph:         graph,
+		nodeExecutor:  &DefaultNodeExecutor{},
+		controlFlow:   NewControlFlow(),
+		state:         NewState(),
+		config:        config,
 		executedNodes: []string{},
-		errors:       []error{},
+		errors:        []error{},
 	}
 }
 
@@ -136,7 +136,7 @@ func (e *Executor) Run(ctx context.Context, startNodeID string) (*ExecutionResul
 	if e.config.EnableCheckpoints {
 		checkpointTicker = time.NewTicker(e.config.CheckpointInterval)
 		defer checkpointTicker.Stop()
-		
+
 		go e.checkpointLoop(execCtx, checkpointTicker.C)
 	}
 
@@ -161,7 +161,7 @@ func (e *Executor) Run(ctx context.Context, startNodeID string) (*ExecutionResul
 // executeStep executes one step of the graph
 func (e *Executor) executeStep(ctx context.Context) error {
 	currentNodes := e.controlFlow.GetCurrentNodes()
-	
+
 	if len(currentNodes) == 0 {
 		return nil
 	}
@@ -294,9 +294,9 @@ func (e *Executor) executeWithRetry(ctx context.Context, node Node) error {
 	for attempt := 0; attempt <= policy.MaxRetries; attempt++ {
 		if attempt > 0 {
 			// Calculate delay with backoff
-			delay := time.Duration(float64(policy.RetryDelay) * 
+			delay := time.Duration(float64(policy.RetryDelay) *
 				pow(policy.BackoffFactor, float64(attempt-1)))
-			
+
 			select {
 			case <-ctx.Done():
 				return ctx.Err()
@@ -347,7 +347,7 @@ func (e *Executor) executeParallelSubnodes(ctx context.Context, node *ParallelNo
 	if node.WaitAll {
 		return e.executeParallelNodes(ctx, node.NodeIDs)
 	}
-	
+
 	// Execute any one (race condition)
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
@@ -400,7 +400,7 @@ func (e *Executor) executeSubgraph(ctx context.Context, node *SubgraphNode) erro
 	// 2. Map inputs from parent state to subgraph state
 	// 3. Execute the subgraph
 	// 4. Map outputs back to parent state
-	
+
 	// For now, this is a placeholder
 	e.state.SetMetadata(fmt.Sprintf("subgraph_%s_executed", node.ID), true)
 	return nil
@@ -422,7 +422,7 @@ func (e *Executor) checkpointLoop(ctx context.Context, ticker <-chan time.Time) 
 func (e *Executor) saveCheckpoint() {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	
+
 	e.state.SaveSnapshot()
 	// In a real implementation, this would persist to storage
 }
@@ -446,14 +446,14 @@ func (e *Executor) handleError(err error) bool {
 	if e.config.ErrorHandler == nil {
 		return false
 	}
-	
+
 	// Get the current node for context
 	currentNodes := e.controlFlow.GetCurrentNodes()
 	nodeContext := ""
 	if len(currentNodes) > 0 {
 		nodeContext = currentNodes[0]
 	}
-	
+
 	return e.config.ErrorHandler(err, nodeContext, e.state)
 }
 

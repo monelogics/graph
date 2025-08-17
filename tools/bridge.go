@@ -26,12 +26,12 @@ type LegacyToolParameter struct {
 // ConvertLegacyTool converts a legacy Tool to an EnhancedTool
 func ConvertLegacyTool(legacy LegacyTool) (*EnhancedTool, error) {
 	enhanced := &EnhancedTool{
-		Name:        legacy.Name,
-		Description: legacy.Description,
-		Version:     "1.0.0",
-		Category:    "legacy",
-		Tags:        []string{"legacy"},
-		Capabilities: []ToolCapability{},
+		Name:                legacy.Name,
+		Description:         legacy.Description,
+		Version:             "1.0.0",
+		Category:            "legacy",
+		Tags:                []string{"legacy"},
+		Capabilities:        []ToolCapability{},
 		RequiredPermissions: []Permission{},
 		Config: ExecutionConfig{
 			Timeout:         30 * time.Second,
@@ -59,9 +59,9 @@ func ConvertLegacyTool(legacy LegacyTool) (*EnhancedTool, error) {
 			Description: legacyParam.Description,
 			Default:     legacyParam.Default,
 		}
-		
+
 		enhanced.Parameters.Properties[paramName] = param
-		
+
 		if legacyParam.Required {
 			enhanced.Parameters.Required = append(enhanced.Parameters.Required, paramName)
 		}
@@ -74,7 +74,7 @@ func ConvertLegacyTool(legacy LegacyTool) (*EnhancedTool, error) {
 			if err != nil {
 				return nil, err
 			}
-			
+
 			return &ToolResult{
 				Success:   true,
 				Data:      result,
@@ -102,7 +102,7 @@ func ConvertToLegacyTool(enhanced *EnhancedTool) (LegacyTool, error) {
 			Default:     param.Default,
 			Required:    false,
 		}
-		
+
 		// Check if parameter is required
 		for _, required := range enhanced.Parameters.Required {
 			if required == paramName {
@@ -110,7 +110,7 @@ func ConvertToLegacyTool(enhanced *EnhancedTool) (LegacyTool, error) {
 				break
 			}
 		}
-		
+
 		legacy.Parameters[paramName] = legacyParam
 	}
 
@@ -121,11 +121,11 @@ func ConvertToLegacyTool(enhanced *EnhancedTool) (LegacyTool, error) {
 			if err != nil {
 				return nil, err
 			}
-			
+
 			if !result.Success {
 				return nil, fmt.Errorf("%s", result.Error)
 			}
-			
+
 			return result.Data, nil
 		}
 	}
@@ -151,7 +151,7 @@ func (b *ToolRegistryBridge) RegisterLegacyTool(legacy LegacyTool) error {
 	if err != nil {
 		return err
 	}
-	
+
 	return b.registry.RegisterTool(enhanced)
 }
 
@@ -161,7 +161,7 @@ func (b *ToolRegistryBridge) GetLegacyTool(name string) (LegacyTool, error) {
 	if err != nil {
 		return LegacyTool{}, err
 	}
-	
+
 	return ConvertToLegacyTool(enhanced)
 }
 
@@ -171,11 +171,11 @@ func (b *ToolRegistryBridge) ExecuteLegacyTool(name string, args map[string]inte
 	if err != nil {
 		return nil, err
 	}
-	
+
 	if !result.Success {
 		return nil, fmt.Errorf("%s", result.Error)
 	}
-	
+
 	return result.Data, nil
 }
 
@@ -183,7 +183,7 @@ func (b *ToolRegistryBridge) ExecuteLegacyTool(name string, args map[string]inte
 func (b *ToolRegistryBridge) ListLegacyTools() ([]LegacyTool, error) {
 	enhanced := b.registry.ListTools()
 	legacy := make([]LegacyTool, len(enhanced))
-	
+
 	for i, tool := range enhanced {
 		converted, err := ConvertToLegacyTool(tool)
 		if err != nil {
@@ -191,7 +191,7 @@ func (b *ToolRegistryBridge) ListLegacyTools() ([]LegacyTool, error) {
 		}
 		legacy[i] = converted
 	}
-	
+
 	return legacy, nil
 }
 

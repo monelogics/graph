@@ -10,19 +10,19 @@ import (
 type Provider interface {
 	// Name returns the provider name (e.g., "gemini", "openai")
 	Name() string
-	
+
 	// GenerateContent generates content from a request
 	GenerateContent(ctx context.Context, req *GenerateRequest) (*GenerateResponse, error)
-	
+
 	// GenerateContentStream generates content with streaming
 	GenerateContentStream(ctx context.Context, req *GenerateRequest) (<-chan *StreamChunk, error)
-	
+
 	// ListModels returns available models for this provider
 	ListModels(ctx context.Context) ([]ModelInfo, error)
-	
+
 	// ValidateConfig validates the provider configuration
 	ValidateConfig() error
-	
+
 	// Close closes the provider and cleans up resources
 	Close() error
 }
@@ -49,9 +49,9 @@ const (
 
 // ToolCall represents a function call requested by the LLM
 type ToolCall struct {
-	ID       string                 `json:"id"`
-	Type     string                 `json:"type"` // "function"
-	Function ToolCallFunction       `json:"function"`
+	ID       string           `json:"id"`
+	Type     string           `json:"type"` // "function"
+	Function ToolCallFunction `json:"function"`
 }
 
 // ToolCallFunction represents the function details in a tool call
@@ -71,37 +71,37 @@ type ToolResult struct {
 type GenerateRequest struct {
 	// Model to use for generation
 	Model string `json:"model"`
-	
+
 	// Messages in the conversation
 	Messages []Message `json:"messages"`
-	
+
 	// SystemPrompt (alternative to system message)
 	SystemPrompt string `json:"system_prompt,omitempty"`
-	
+
 	// Generation parameters
 	Temperature   *float32 `json:"temperature,omitempty"`
 	MaxTokens     *int     `json:"max_tokens,omitempty"`
 	TopP          *float32 `json:"top_p,omitempty"`
 	TopK          *int     `json:"top_k,omitempty"`
 	StopSequences []string `json:"stop_sequences,omitempty"`
-	
+
 	// Tool definitions for function calling
 	Tools []ToolDefinition `json:"tools,omitempty"`
-	
+
 	// Tool choice control
 	ToolChoice interface{} `json:"tool_choice,omitempty"` // "auto", "none", or specific tool
-	
+
 	// Streaming flag
 	Stream bool `json:"stream,omitempty"`
-	
+
 	// Request metadata
 	Metadata map[string]interface{} `json:"metadata,omitempty"`
 }
 
 // ToolDefinition defines a tool/function available to the LLM
 type ToolDefinition struct {
-	Type     string               `json:"type"` // "function"
-	Function FunctionDefinition   `json:"function"`
+	Type     string             `json:"type"` // "function"
+	Function FunctionDefinition `json:"function"`
 }
 
 // FunctionDefinition defines a function available to the LLM
@@ -115,22 +115,22 @@ type FunctionDefinition struct {
 type GenerateResponse struct {
 	// Generated content
 	Content string `json:"content"`
-	
+
 	// Tool calls requested by the LLM
 	ToolCalls []ToolCall `json:"tool_calls,omitempty"`
-	
+
 	// Usage information
 	Usage TokenUsage `json:"usage"`
-	
+
 	// Model used for generation
 	Model string `json:"model"`
-	
+
 	// Finish reason
 	FinishReason FinishReason `json:"finish_reason"`
-	
+
 	// Response metadata
 	Metadata map[string]interface{} `json:"metadata,omitempty"`
-	
+
 	// Request ID for tracking
 	RequestID string `json:"request_id,omitempty"`
 }
@@ -139,19 +139,19 @@ type GenerateResponse struct {
 type StreamChunk struct {
 	// Content delta
 	ContentDelta string `json:"content_delta,omitempty"`
-	
+
 	// Tool call delta
 	ToolCallDelta *ToolCallDelta `json:"tool_call_delta,omitempty"`
-	
+
 	// Usage information (typically in the last chunk)
 	Usage *TokenUsage `json:"usage,omitempty"`
-	
+
 	// Finish reason (in the last chunk)
 	FinishReason *FinishReason `json:"finish_reason,omitempty"`
-	
+
 	// Error if any
 	Error error `json:"error,omitempty"`
-	
+
 	// Indicates if this is the last chunk
 	Done bool `json:"done"`
 }
@@ -177,32 +177,32 @@ type TokenUsage struct {
 type FinishReason string
 
 const (
-	FinishReasonStop        FinishReason = "stop"
-	FinishReasonLength      FinishReason = "length"
-	FinishReasonToolCalls   FinishReason = "tool_calls"
+	FinishReasonStop          FinishReason = "stop"
+	FinishReasonLength        FinishReason = "length"
+	FinishReasonToolCalls     FinishReason = "tool_calls"
 	FinishReasonContentFilter FinishReason = "content_filter"
-	FinishReasonError       FinishReason = "error"
+	FinishReasonError         FinishReason = "error"
 )
 
 // ModelInfo represents information about an available model
 type ModelInfo struct {
-	ID           string            `json:"id"`
-	Name         string            `json:"name"`
-	Description  string            `json:"description"`
-	ContextWindow int              `json:"context_window"`
-	MaxTokens    int               `json:"max_tokens"`
-	Capabilities []string          `json:"capabilities"` // e.g., "function_calling", "streaming"
-	Metadata     map[string]interface{} `json:"metadata,omitempty"`
+	ID            string                 `json:"id"`
+	Name          string                 `json:"name"`
+	Description   string                 `json:"description"`
+	ContextWindow int                    `json:"context_window"`
+	MaxTokens     int                    `json:"max_tokens"`
+	Capabilities  []string               `json:"capabilities"` // e.g., "function_calling", "streaming"
+	Metadata      map[string]interface{} `json:"metadata,omitempty"`
 }
 
 // ProviderConfig represents configuration for a provider
 type ProviderConfig struct {
 	// Provider-specific settings
-	APIKey    string            `json:"api_key,omitempty"`
-	BaseURL   string            `json:"base_url,omitempty"`
-	Timeout   time.Duration     `json:"timeout,omitempty"`
-	RetryConfig RetryConfig     `json:"retry_config,omitempty"`
-	
+	APIKey      string        `json:"api_key,omitempty"`
+	BaseURL     string        `json:"base_url,omitempty"`
+	Timeout     time.Duration `json:"timeout,omitempty"`
+	RetryConfig RetryConfig   `json:"retry_config,omitempty"`
+
 	// Additional provider-specific options
 	Options map[string]interface{} `json:"options,omitempty"`
 }
@@ -227,11 +227,11 @@ func DefaultRetryConfig() RetryConfig {
 
 // ProviderError represents an error from a provider
 type ProviderError struct {
-	Provider string
-	Code     string
-	Message  string
+	Provider  string
+	Code      string
+	Message   string
 	Retryable bool
-	Cause    error
+	Cause     error
 }
 
 func (e *ProviderError) Error() string {

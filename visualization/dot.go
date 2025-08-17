@@ -15,31 +15,31 @@ type DOTExporter struct {
 // DOTConfig configures the DOT export
 type DOTConfig struct {
 	// Graph options
-	GraphName    string
-	GraphType    string // "digraph" or "graph"
-	RankDir      string // "TB", "LR", "BT", "RL"
-	
+	GraphName string
+	GraphType string // "digraph" or "graph"
+	RankDir   string // "TB", "LR", "BT", "RL"
+
 	// Node styling
 	NodeShape     string
 	NodeStyle     string
 	NodeFillColor string
 	NodeFontName  string
 	NodeFontSize  int
-	
+
 	// Edge styling
-	EdgeStyle     string
-	EdgeColor     string
-	EdgeFontName  string
-	EdgeFontSize  int
-	
+	EdgeStyle    string
+	EdgeColor    string
+	EdgeFontName string
+	EdgeFontSize int
+
 	// Layout options
-	Splines       string // "true", "false", "ortho", "polyline"
-	Overlap       string // "true", "false", "scale"
-	Sep           float64
-	
+	Splines string // "true", "false", "ortho", "polyline"
+	Overlap string // "true", "false", "scale"
+	Sep     float64
+
 	// Colors
 	Colors map[string]string
-	
+
 	// Custom attributes
 	GraphAttrs map[string]string
 	NodeAttrs  map[string]string
@@ -110,24 +110,24 @@ func NewDOTExporter(config DOTConfig) *DOTExporter {
 // DefaultDOTConfig returns a default DOT configuration
 func DefaultDOTConfig() DOTConfig {
 	return DOTConfig{
-		GraphName:    "ml_graph",
-		GraphType:    "digraph",
-		RankDir:      "TB",
-		NodeShape:    "box",
-		NodeStyle:    "filled,rounded",
+		GraphName:     "ml_graph",
+		GraphType:     "digraph",
+		RankDir:       "TB",
+		NodeShape:     "box",
+		NodeStyle:     "filled,rounded",
 		NodeFillColor: "lightblue",
-		NodeFontName: "Arial",
-		NodeFontSize: 12,
-		EdgeStyle:    "solid",
-		EdgeColor:    "black",
-		EdgeFontName: "Arial",
-		EdgeFontSize: 10,
-		Splines:      "true",
-		Overlap:      "false",
-		Colors:       getDefaultColors(),
-		GraphAttrs:   make(map[string]string),
-		NodeAttrs:    make(map[string]string),
-		EdgeAttrs:    make(map[string]string),
+		NodeFontName:  "Arial",
+		NodeFontSize:  12,
+		EdgeStyle:     "solid",
+		EdgeColor:     "black",
+		EdgeFontName:  "Arial",
+		EdgeFontSize:  10,
+		Splines:       "true",
+		Overlap:       "false",
+		Colors:        getDefaultColors(),
+		GraphAttrs:    make(map[string]string),
+		NodeAttrs:     make(map[string]string),
+		EdgeAttrs:     make(map[string]string),
 	}
 }
 
@@ -200,7 +200,7 @@ func (e *DOTExporter) writeGraphAttributes(dot *strings.Builder) {
 	dot.WriteString(fmt.Sprintf("  rankdir=\"%s\";\n", e.config.RankDir))
 	dot.WriteString(fmt.Sprintf("  splines=\"%s\";\n", e.config.Splines))
 	dot.WriteString(fmt.Sprintf("  overlap=\"%s\";\n", e.config.Overlap))
-	
+
 	if e.config.Sep > 0 {
 		dot.WriteString(fmt.Sprintf("  sep=\"%f\";\n", e.config.Sep))
 	}
@@ -247,21 +247,21 @@ func (e *DOTExporter) writeEdgeDefaults(dot *strings.Builder) {
 func (e *DOTExporter) writeNode(dot *strings.Builder, node GraphNode) {
 	nodeID := e.sanitizeID(node.ID)
 	label := e.createNodeLabel(node)
-	
+
 	// Node attributes
 	attrs := make([]string, 0)
 	attrs = append(attrs, fmt.Sprintf("label=\"%s\"", html.EscapeString(label)))
-	
+
 	// Color based on node type and status
 	if color := e.getNodeColor(node); color != "" {
 		attrs = append(attrs, fmt.Sprintf("fillcolor=\"%s\"", color))
 	}
-	
+
 	// Shape based on node type
 	if shape := e.getNodeShape(node); shape != "" {
 		attrs = append(attrs, fmt.Sprintf("shape=\"%s\"", shape))
 	}
-	
+
 	// Tooltip with description
 	if node.Description != "" {
 		attrs = append(attrs, fmt.Sprintf("tooltip=\"%s\"", html.EscapeString(node.Description)))
@@ -280,14 +280,14 @@ func (e *DOTExporter) writeNode(dot *strings.Builder, node GraphNode) {
 func (e *DOTExporter) writeEdge(dot *strings.Builder, edge GraphEdge) {
 	fromID := e.sanitizeID(edge.From)
 	toID := e.sanitizeID(edge.To)
-	
+
 	// Edge attributes
 	attrs := make([]string, 0)
-	
+
 	if edge.Label != "" {
 		attrs = append(attrs, fmt.Sprintf("label=\"%s\"", html.EscapeString(edge.Label)))
 	}
-	
+
 	if edge.Weight > 0 {
 		attrs = append(attrs, fmt.Sprintf("weight=\"%f\"", edge.Weight))
 		// Vary edge thickness based on weight
@@ -325,11 +325,11 @@ func (e *DOTExporter) writeClusters(dot *strings.Builder, clusters map[string][]
 		dot.WriteString(fmt.Sprintf("    label=\"%s\";\n", html.EscapeString(clusterName)))
 		dot.WriteString("    style=filled;\n")
 		dot.WriteString("    fillcolor=lightgrey;\n")
-		
+
 		for _, nodeID := range nodeIDs {
 			dot.WriteString(fmt.Sprintf("    %s;\n", e.sanitizeID(nodeID)))
 		}
-		
+
 		dot.WriteString("  }\n\n")
 	}
 }
@@ -338,13 +338,13 @@ func (e *DOTExporter) createNodeLabel(node GraphNode) string {
 	if node.Label != "" {
 		return node.Label
 	}
-	
+
 	// Create a label from ID and type
 	label := node.ID
 	if node.Type != "" {
 		label += fmt.Sprintf("\\n(%s)", node.Type)
 	}
-	
+
 	return label
 }
 
@@ -353,12 +353,12 @@ func (e *DOTExporter) getNodeColor(node GraphNode) string {
 	if color, exists := e.config.Colors[node.Type]; exists {
 		return color
 	}
-	
+
 	// Color by status
 	if color, exists := e.config.Colors[node.Status]; exists {
 		return color
 	}
-	
+
 	return ""
 }
 
@@ -420,7 +420,7 @@ func (e *DOTExporter) getEdgeStyle(edge GraphEdge) string {
 
 func (e *DOTExporter) extractClusters(graph ExportableGraph) map[string][]string {
 	clusters := make(map[string][]string)
-	
+
 	// Look for cluster information in node metadata
 	for _, node := range graph.GetNodes() {
 		if cluster, exists := node.Metadata["cluster"]; exists {
@@ -429,7 +429,7 @@ func (e *DOTExporter) extractClusters(graph ExportableGraph) map[string][]string
 			}
 		}
 	}
-	
+
 	return clusters
 }
 
@@ -440,13 +440,13 @@ func (e *DOTExporter) sanitizeID(id string) string {
 	sanitized = strings.ReplaceAll(sanitized, ".", "_")
 	sanitized = strings.ReplaceAll(sanitized, "/", "_")
 	sanitized = strings.ReplaceAll(sanitized, "\\", "_")
-	
+
 	// Ensure it starts with a letter or underscore
-	if len(sanitized) > 0 && !((sanitized[0] >= 'a' && sanitized[0] <= 'z') || 
+	if len(sanitized) > 0 && !((sanitized[0] >= 'a' && sanitized[0] <= 'z') ||
 		(sanitized[0] >= 'A' && sanitized[0] <= 'Z') || sanitized[0] == '_') {
 		sanitized = "_" + sanitized
 	}
-	
+
 	return sanitized
 }
 
@@ -460,13 +460,13 @@ func getDefaultColors() map[string]string {
 		"conditional": "lightpink",
 		"parallel":    "lightcyan",
 		"subgraph":    "lightgray",
-		
+
 		// Node statuses
 		"pending":   "white",
 		"running":   "lightblue",
 		"completed": "lightgreen",
 		"failed":    "lightcoral",
-		
+
 		// Edge types
 		"edge_regular":     "black",
 		"edge_conditional": "blue",
@@ -486,12 +486,12 @@ type ExecutionTracer struct {
 // TrackedNode represents a node with execution tracking
 type TrackedNode struct {
 	GraphNode
-	StartTime   *time.Time
-	EndTime     *time.Time
-	Duration    time.Duration
-	Error       string
-	CallCount   int
-	LastCalled  *time.Time
+	StartTime  *time.Time
+	EndTime    *time.Time
+	Duration   time.Duration
+	Error      string
+	CallCount  int
+	LastCalled *time.Time
 }
 
 // TrackedEdge represents an edge with execution tracking
@@ -529,7 +529,7 @@ func (t *ExecutionTracer) TrackNodeEnd(nodeID string, err error) {
 		if node.StartTime != nil {
 			node.Duration = now.Sub(*node.StartTime)
 		}
-		
+
 		if err != nil {
 			node.Status = "failed"
 			node.Error = err.Error()
@@ -543,7 +543,7 @@ func (t *ExecutionTracer) TrackNodeEnd(nodeID string, err error) {
 func (t *ExecutionTracer) TrackEdgeTraversal(from, to string) {
 	edgeKey := fmt.Sprintf("%s->%s", from, to)
 	now := time.Now()
-	
+
 	if edge, exists := t.edges[edgeKey]; exists {
 		edge.TraversalCount++
 		edge.LastTraversed = &now
@@ -595,7 +595,7 @@ func (t *ExecutionTracer) GetMetadata() map[string]interface{} {
 	}
 	metadata["node_count"] = len(t.nodes)
 	metadata["edge_count"] = len(t.edges)
-	
+
 	return metadata
 }
 

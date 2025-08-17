@@ -14,10 +14,10 @@ import (
 
 // GeminiProvider implements the Provider interface for Google's Gemini models
 type GeminiProvider struct {
-	client     *genai.Client
-	config     *ProviderConfig
-	models     map[string]*genai.GenerativeModel
-	modelsMu   sync.RWMutex
+	client   *genai.Client
+	config   *ProviderConfig
+	models   map[string]*genai.GenerativeModel
+	modelsMu sync.RWMutex
 }
 
 // NewGeminiProvider creates a new Gemini provider
@@ -25,7 +25,7 @@ func NewGeminiProvider(config *ProviderConfig) (*GeminiProvider, error) {
 	if config == nil {
 		return nil, fmt.Errorf("config is required")
 	}
-	
+
 	if config.APIKey == "" {
 		return nil, fmt.Errorf("API key is required for Gemini provider")
 	}
@@ -44,7 +44,7 @@ func NewGeminiProvider(config *ProviderConfig) (*GeminiProvider, error) {
 	// Create client with API key
 	client, err := genai.NewClient(ctx, option.WithAPIKey(config.APIKey))
 	if err != nil {
-		return nil, NewProviderError("gemini", "client_creation_failed", 
+		return nil, NewProviderError("gemini", "client_creation_failed",
 			fmt.Sprintf("failed to create Gemini client: %v", err), false, err)
 	}
 
@@ -121,11 +121,11 @@ func (g *GeminiProvider) GenerateContentStream(ctx context.Context, req *Generat
 		defer close(chunkChan)
 
 		var iter *genai.GenerateContentResponseIterator
-		
+
 		if len(req.Messages) > 1 {
 			// Multi-turn conversation
 			session := model.StartChat()
-			
+
 			// Add history (all but last message)
 			for i := 0; i < len(req.Messages)-1; i++ {
 				msg := req.Messages[i]
@@ -137,7 +137,7 @@ func (g *GeminiProvider) GenerateContentStream(ctx context.Context, req *Generat
 				}
 				session.History = append(session.History, content...)
 			}
-			
+
 			// Send last message
 			lastMsg := req.Messages[len(req.Messages)-1]
 			iter = session.SendMessageStream(ctx, genai.Text(lastMsg.Content))
@@ -154,7 +154,7 @@ func (g *GeminiProvider) GenerateContentStream(ctx context.Context, req *Generat
 			if err != nil {
 				if err.Error() != "iterator done" {
 					chunkChan <- &StreamChunk{
-						Error: NewProviderError("gemini", "stream_error", 
+						Error: NewProviderError("gemini", "stream_error",
 							fmt.Sprintf("streaming error: %v", err), true, err),
 						Done: true,
 					}
@@ -167,7 +167,7 @@ func (g *GeminiProvider) GenerateContentStream(ctx context.Context, req *Generat
 			// Process candidates
 			if len(resp.Candidates) > 0 {
 				candidate := resp.Candidates[0]
-				
+
 				if candidate.Content != nil {
 					for _, part := range candidate.Content.Parts {
 						if text, ok := part.(genai.Text); ok {
@@ -175,7 +175,7 @@ func (g *GeminiProvider) GenerateContentStream(ctx context.Context, req *Generat
 							chunk.ContentDelta = content
 							fullContent.WriteString(content)
 						}
-						
+
 						// Handle function calls
 						if funcCall, ok := part.(genai.FunctionCall); ok {
 							toolCall := g.convertFunctionCallToToolCall(funcCall)
@@ -262,7 +262,7 @@ func (g *GeminiProvider) ValidateConfig() error {
 	if g.config == nil {
 		return fmt.Errorf("config is nil")
 	}
-	
+
 	if g.config.APIKey == "" {
 		return fmt.Errorf("API key is required")
 	}
@@ -309,25 +309,25 @@ func (g *GeminiProvider) getModel(modelName string) (*genai.GenerativeModel, err
 func (g *GeminiProvider) configureModel(model *genai.GenerativeModel, req *GenerateRequest) error {
 	// Set generation config
 	config := &genai.GenerationConfig{}
-	
+
 	if req.Temperature != nil {
 		config.Temperature = req.Temperature
 	}
-	
+
 	if req.MaxTokens != nil {
 		maxTokens := int32(*req.MaxTokens)
 		config.MaxOutputTokens = &maxTokens
 	}
-	
+
 	if req.TopP != nil {
 		config.TopP = req.TopP
 	}
-	
+
 	if req.TopK != nil {
 		topK := int32(*req.TopK)
 		config.TopK = &topK
 	}
-	
+
 	if len(req.StopSequences) > 0 {
 		config.StopSequences = req.StopSequences
 	}
@@ -365,7 +365,7 @@ func (g *GeminiProvider) convertMessagesToParts(messages []Message, systemPrompt
 func (g *GeminiProvider) generateSingle(ctx context.Context, model *genai.GenerativeModel, req *GenerateRequest, parts []genai.Part) (*GenerateResponse, error) {
 	resp, err := model.GenerateContent(ctx, parts...)
 	if err != nil {
-		return nil, NewProviderError("gemini", "generation_failed", 
+		return nil, NewProviderError("gemini", "generation_failed",
 			fmt.Sprintf("content generation failed: %v", err), true, err)
 	}
 
@@ -389,7 +389,7 @@ func (g *GeminiProvider) generateWithChat(ctx context.Context, model *genai.Gene
 	lastMsg := req.Messages[len(req.Messages)-1]
 	resp, err := session.SendMessage(ctx, genai.Text(lastMsg.Content))
 	if err != nil {
-		return nil, NewProviderError("gemini", "chat_failed", 
+		return nil, NewProviderError("gemini", "chat_failed",
 			fmt.Sprintf("chat message failed: %v", err), true, err)
 	}
 

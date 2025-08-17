@@ -109,7 +109,7 @@ func runToolExample(cfg *config.Config, example Example) error {
 		// In a real implementation, this would execute actual tool calls
 		// For this example, we'll simulate the tool execution
 		responseStr := fmt.Sprintf("%s", response)
-		
+
 		if strings.Contains(strings.ToLower(responseStr), "calculation") {
 			state.Set("tools_used", "calculator")
 		} else if strings.Contains(strings.ToLower(responseStr), "text") {
@@ -162,7 +162,7 @@ func runToolExample(cfg *config.Config, example Example) error {
 
 func createAdvancedGeminiNode(cfg *config.Config) *mlgraph.LLMNode {
 	node := mlgraph.NewLLMNode("gemini_advanced", "gemini", cfg.LLM.Gemini.DefaultModel)
-	
+
 	node.OutputKey = "llm_response"
 	node.SystemPrompt = `You are an advanced AI assistant with access to various tools and capabilities.
 
@@ -241,7 +241,7 @@ func createTextProcessorTool() mlgraph.Tool {
 		Function: func(params map[string]any) (any, error) {
 			text := params["text"].(string)
 			operation := params["operation"].(string)
-			
+
 			switch operation {
 			case "uppercase":
 				return strings.ToUpper(text), nil
@@ -306,7 +306,7 @@ func createFileOperationsTool() mlgraph.Tool {
 		Function: func(params map[string]any) (any, error) {
 			operation := params["operation"].(string)
 			path := params["path"].(string)
-			
+
 			return fmt.Sprintf("File operation '%s' on '%s' completed (simulated)", operation, path), nil
 		},
 	}
@@ -337,7 +337,7 @@ func createConverterTool() mlgraph.Tool {
 			value := params["value"].(float64)
 			fromUnit := params["from_unit"].(string)
 			toUnit := params["to_unit"].(string)
-			
+
 			return fmt.Sprintf("%.2f %s = %.2f %s", value, fromUnit, value*1.1, toUnit), nil
 		},
 	}
@@ -370,7 +370,7 @@ func runParallelExample(cfg *config.Config) {
 	// Create multiple LLM nodes for parallel processing
 	questions := []string{
 		"What is 5 + 3?",
-		"What is 10 * 2?", 
+		"What is 10 * 2?",
 		"What is 20 / 4?",
 	}
 
@@ -381,7 +381,7 @@ func runParallelExample(cfg *config.Config) {
 	// Aggregator node
 	aggregatorNode := mlgraph.NewFunctionNode("aggregate", func(ctx context.Context, state *mlgraph.State) error {
 		results := make([]string, 0)
-		
+
 		for i, question := range questions {
 			key := fmt.Sprintf("result_%d", i+1)
 			if result, exists := state.Get(key); exists {

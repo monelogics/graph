@@ -60,7 +60,7 @@ func runSimpleGraph(cfg *config.Config) error {
 		cleanInput := fmt.Sprintf("%s", userInput)
 		state.Set("clean_question", cleanInput)
 		state.Set("original_question", userInput)
-		
+
 		fmt.Printf("📝 Processing question: %s\n", cleanInput)
 		return nil
 	})
@@ -80,7 +80,7 @@ func runSimpleGraph(cfg *config.Config) error {
 		}
 
 		originalQuestion, _ := state.Get("original_question")
-		
+
 		// Format the final response
 		finalResponse := fmt.Sprintf(`
 🤖 Gemini Response:
@@ -135,18 +135,18 @@ Answer: %s
 func createGeminiNode(cfg *config.Config) *mlgraph.LLMNode {
 	// Create LLM node with Gemini configuration
 	node := mlgraph.NewLLMNode("gemini", "gemini", cfg.LLM.Gemini.DefaultModel)
-	
+
 	// Configure the node
 	node.OutputKey = "llm_response"
 	node.SystemPrompt = `You are a helpful and knowledgeable AI assistant. 
 Provide clear, accurate, and concise answers to user questions. 
 If you need to perform calculations, you can use the available tools.
 Always be friendly and professional in your responses.`
-	
+
 	node.PromptTemplate = `Please answer the following question: {clean_question}
 
 Take your time to think through the answer and provide a helpful response.`
-	
+
 	node.Temperature = 0.7
 	node.MaxTokens = 1000
 
@@ -224,7 +224,7 @@ func executeGraph(graph *mlgraph.Graph[string, mlgraph.Node], question string) e
 		}
 
 		fmt.Printf("🔄 Executing node: %s\n", nodeID)
-		
+
 		if err := node.Execute(ctx, state); err != nil {
 			return fmt.Errorf("node %s failed: %w", nodeID, err)
 		}
@@ -285,19 +285,19 @@ func demonstrateConfigVariations() {
 
 	// Creative writing configuration
 	creativeNode := mlgraph.NewLLMNode("creative", "gemini", "gemini-pro")
-	creativeNode.Temperature = 0.9  // High creativity
+	creativeNode.Temperature = 0.9 // High creativity
 	creativeNode.MaxTokens = 2000
 	creativeNode.SystemPrompt = "You are a creative writer. Be imaginative and expressive."
 
 	// Analytical configuration
 	analyticalNode := mlgraph.NewLLMNode("analytical", "gemini", "gemini-pro")
-	analyticalNode.Temperature = 0.1  // Low creativity, high precision
+	analyticalNode.Temperature = 0.1 // Low creativity, high precision
 	analyticalNode.MaxTokens = 500
 	analyticalNode.SystemPrompt = "You are a precise analyst. Provide factual, data-driven responses."
 
 	// Conversational configuration
 	conversationalNode := mlgraph.NewLLMNode("conversational", "gemini", "gemini-pro")
-	conversationalNode.Temperature = 0.7  // Balanced
+	conversationalNode.Temperature = 0.7 // Balanced
 	conversationalNode.MaxTokens = 1000
 	conversationalNode.SystemPrompt = "You are a friendly assistant. Be helpful and engaging."
 

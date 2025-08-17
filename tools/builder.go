@@ -17,10 +17,10 @@ type ToolBuilder struct {
 func NewToolBuilder(name string) *ToolBuilder {
 	return &ToolBuilder{
 		tool: &EnhancedTool{
-			Name:       name,
-			Parameters: ParameterSchema{Type: "object", Properties: make(map[string]ParameterDefinition)},
-			Tags:       []string{},
-			Capabilities: []ToolCapability{},
+			Name:                name,
+			Parameters:          ParameterSchema{Type: "object", Properties: make(map[string]ParameterDefinition)},
+			Tags:                []string{},
+			Capabilities:        []ToolCapability{},
 			RequiredPermissions: []Permission{},
 			Config: ExecutionConfig{
 				Timeout:         30 * time.Second,
@@ -196,20 +196,20 @@ func (b *ToolBuilder) RequiredParameter(name string) *ToolBuilder {
 	if b.err != nil {
 		return b
 	}
-	
+
 	// Check if parameter exists
 	if _, exists := b.tool.Parameters.Properties[name]; !exists {
 		b.err = fmt.Errorf("parameter %s does not exist", name)
 		return b
 	}
-	
+
 	// Add to required list if not already present
 	for _, req := range b.tool.Parameters.Required {
 		if req == name {
 			return b // Already required
 		}
 	}
-	
+
 	b.tool.Parameters.Required = append(b.tool.Parameters.Required, name)
 	return b
 }
@@ -346,19 +346,19 @@ func (b *ToolBuilder) Build() (*EnhancedTool, error) {
 	if b.err != nil {
 		return nil, b.err
 	}
-	
+
 	if b.tool.Name == "" {
 		return nil, fmt.Errorf("tool name is required")
 	}
-	
+
 	if b.tool.Function == nil {
 		return nil, fmt.Errorf("tool function is required")
 	}
-	
+
 	if b.tool.Description == "" {
 		return nil, fmt.Errorf("tool description is required")
 	}
-	
+
 	return b.tool, nil
 }
 
@@ -368,7 +368,7 @@ func (b *ToolBuilder) Register() error {
 	if err != nil {
 		return err
 	}
-	
+
 	return RegisterTool(tool)
 }
 
@@ -451,7 +451,7 @@ func SimpleCalculatorTool() *ToolBuilder {
 			operation := args["operation"].(string)
 			a := args["a"].(float64)
 			b := args["b"].(float64)
-			
+
 			switch operation {
 			case "add":
 				return a + b, nil
@@ -488,7 +488,7 @@ func TextTransformTool() *ToolBuilder {
 		SimpleFunction(func(args map[string]interface{}) (interface{}, error) {
 			text := args["text"].(string)
 			operation := args["operation"].(string)
-			
+
 			switch operation {
 			case "uppercase":
 				return strings.ToUpper(text), nil

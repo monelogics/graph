@@ -283,7 +283,7 @@ func (n *LLMNode) getProvider() (llm.Provider, error) {
 	config := n.ProviderConfig
 	if config == nil {
 		config = &llm.ProviderConfig{
-			Timeout: 30 * time.Second,
+			Timeout:     30 * time.Second,
 			RetryConfig: llm.DefaultRetryConfig(),
 		}
 	}
@@ -354,7 +354,7 @@ func (n *LLMNode) buildFromTemplate(req *llm.GenerateRequest, state *State) (*ll
 
 	// Collect variables from state and node variables
 	variables := make(map[string]interface{})
-	
+
 	// Add node variables
 	if n.Variables != nil {
 		for k, v := range n.Variables {
@@ -438,7 +438,7 @@ func (n *LLMNode) executeNonStreaming(ctx context.Context, provider llm.Provider
 	// Handle tool calls if present
 	if len(response.ToolCalls) > 0 {
 		state.Set(n.OutputKey+"_tool_calls", response.ToolCalls)
-		
+
 		// Execute tool calls if configured
 		if len(n.Tools) > 0 {
 			toolResults, err := n.executeToolCalls(response.ToolCalls, state)
@@ -446,13 +446,13 @@ func (n *LLMNode) executeNonStreaming(ctx context.Context, provider llm.Provider
 				return fmt.Errorf("tool execution failed: %w", err)
 			}
 			state.Set(n.OutputKey+"_tool_results", toolResults)
-			
+
 			// If we have tool results, we might want to continue the conversation
 			if n.ConversationKey != "" {
 				n.updateConversationWithToolResults(state, req.Messages, response, toolResults)
 			}
 		}
-		
+
 		// Update conversation history if configured
 		if n.ConversationKey != "" {
 			n.updateConversationHistory(state, req.Messages, response)
@@ -484,7 +484,7 @@ func (n *LLMNode) executeStreaming(ctx context.Context, provider llm.Provider, r
 
 		if chunk.ContentDelta != "" {
 			fullContent.WriteString(chunk.ContentDelta)
-			
+
 			// Store intermediate content if streaming output key is configured
 			if n.StreamOutputKey != "" {
 				state.Set(n.StreamOutputKey, chunk)
@@ -506,11 +506,11 @@ func (n *LLMNode) executeStreaming(ctx context.Context, provider llm.Provider, r
 
 	// Store final results
 	state.Set(n.OutputKey, fullContent.String())
-	
+
 	if finalUsage != nil {
 		state.Set(n.OutputKey+"_usage", *finalUsage)
 	}
-	
+
 	if finalFinishReason != nil {
 		state.Set(n.OutputKey+"_finish_reason", string(*finalFinishReason))
 	}
@@ -535,17 +535,17 @@ func (n *LLMNode) updateConversationHistory(state *State, messages []llm.Message
 
 	// Add new messages
 	history = append(history, messages...)
-	
+
 	// Add response as assistant message
 	assistantMsg := llm.Message{
 		Role:    llm.RoleAssistant,
 		Content: response.Content,
 	}
-	
+
 	if len(response.ToolCalls) > 0 {
 		assistantMsg.ToolCalls = response.ToolCalls
 	}
-	
+
 	history = append(history, assistantMsg)
 
 	// Store updated history
@@ -618,13 +618,13 @@ func (n *LLMNode) convertToolsToLLMFormat() ([]llm.ToolDefinition, error) {
 				"type":        param.Type,
 				"description": param.Description,
 			}
-			
+
 			if param.Default != nil {
 				paramSchema["default"] = param.Default
 			}
-			
+
 			properties[paramName] = paramSchema
-			
+
 			if param.Required {
 				required = append(required, paramName)
 			}
@@ -754,12 +754,12 @@ func (n *LLMNode) Validate() error {
 	if n.Temperature < 0 || n.Temperature > 2 {
 		return fmt.Errorf("LLM node %s temperature must be between 0 and 2", n.ID)
 	}
-	
+
 	// Validate that we have either a template or input keys
 	if n.PromptTemplate == "" && len(n.InputKeys) == 0 {
 		return fmt.Errorf("LLM node %s must have either a prompt template or input keys", n.ID)
 	}
-	
+
 	return nil
 }
 
@@ -940,7 +940,7 @@ type NodeBuilder struct {
 // NewNodeBuilder creates a new node builder
 func NewNodeBuilder(nodeType NodeType, id string) *NodeBuilder {
 	var node Node
-	
+
 	switch nodeType {
 	case NodeTypeStart:
 		node = NewStartNode(id)
@@ -959,7 +959,7 @@ func NewNodeBuilder(nodeType NodeType, id string) *NodeBuilder {
 	default:
 		return nil
 	}
-	
+
 	return &NodeBuilder{node: node}
 }
 

@@ -273,56 +273,56 @@ func (pb *PromptBuilder) renderTemplate(templateStr string, data map[string]inte
 func getTemplateFunctions() template.FuncMap {
 	return template.FuncMap{
 		// String functions
-		"upper":    strings.ToUpper,
-		"lower":    strings.ToLower,
-		"title":    strings.Title,
-		"trim":     strings.TrimSpace,
-		"replace":  strings.ReplaceAll,
-		"contains": strings.Contains,
+		"upper":     strings.ToUpper,
+		"lower":     strings.ToLower,
+		"title":     strings.Title,
+		"trim":      strings.TrimSpace,
+		"replace":   strings.ReplaceAll,
+		"contains":  strings.Contains,
 		"hasPrefix": strings.HasPrefix,
 		"hasSuffix": strings.HasSuffix,
-		"join":     strings.Join,
-		"split":    strings.Split,
-		
+		"join":      strings.Join,
+		"split":     strings.Split,
+
 		// Conditional functions
-		"if":   templateIf,
-		"not":  templateNot,
-		"and":  templateAnd,
-		"or":   templateOr,
-		"eq":   templateEq,
-		"ne":   templateNe,
-		"lt":   templateLt,
-		"le":   templateLe,
-		"gt":   templateGt,
-		"ge":   templateGe,
-		
+		"if":  templateIf,
+		"not": templateNot,
+		"and": templateAnd,
+		"or":  templateOr,
+		"eq":  templateEq,
+		"ne":  templateNe,
+		"lt":  templateLt,
+		"le":  templateLe,
+		"gt":  templateGt,
+		"ge":  templateGe,
+
 		// List functions
 		"len":   templateLen,
 		"first": templateFirst,
 		"last":  templateLast,
 		"slice": templateSlice,
-		
+
 		// Formatting functions
-		"printf":   fmt.Sprintf,
-		"print":    fmt.Sprint,
-		"println":  fmt.Sprintln,
-		"quote":    templateQuote,
-		"escape":   templateEscape,
-		"indent":   templateIndent,
-		
+		"printf":  fmt.Sprintf,
+		"print":   fmt.Sprint,
+		"println": fmt.Sprintln,
+		"quote":   templateQuote,
+		"escape":  templateEscape,
+		"indent":  templateIndent,
+
 		// Time functions
 		"formatTime": templateFormatTime,
 		"timeAgo":    templateTimeAgo,
-		
+
 		// Type functions
 		"typeOf":   templateTypeOf,
 		"toString": templateToString,
 		"toInt":    templateToInt,
 		"toBool":   templateToBool,
-		
+
 		// Utility functions
-		"default": templateDefault,
-		"empty":   templateEmpty,
+		"default":  templateDefault,
+		"empty":    templateEmpty,
 		"coalesce": templateCoalesce,
 	}
 }
@@ -386,7 +386,7 @@ func templateLen(val interface{}) int {
 	if val == nil {
 		return 0
 	}
-	
+
 	v := reflect.ValueOf(val)
 	switch v.Kind() {
 	case reflect.Array, reflect.Slice, reflect.String, reflect.Map, reflect.Chan:
@@ -400,7 +400,7 @@ func templateFirst(val interface{}) interface{} {
 	if val == nil {
 		return nil
 	}
-	
+
 	v := reflect.ValueOf(val)
 	if v.Kind() == reflect.Slice || v.Kind() == reflect.Array {
 		if v.Len() > 0 {
@@ -414,7 +414,7 @@ func templateLast(val interface{}) interface{} {
 	if val == nil {
 		return nil
 	}
-	
+
 	v := reflect.ValueOf(val)
 	if v.Kind() == reflect.Slice || v.Kind() == reflect.Array {
 		if v.Len() > 0 {
@@ -428,7 +428,7 @@ func templateSlice(val interface{}, start, end int) interface{} {
 	if val == nil {
 		return nil
 	}
-	
+
 	v := reflect.ValueOf(val)
 	if v.Kind() == reflect.Slice || v.Kind() == reflect.Array {
 		length := v.Len()
@@ -542,7 +542,7 @@ func templateEmpty(val interface{}) bool {
 	if val == nil {
 		return true
 	}
-	
+
 	v := reflect.ValueOf(val)
 	switch v.Kind() {
 	case reflect.Array, reflect.Slice, reflect.Map, reflect.Chan:
@@ -576,7 +576,7 @@ func isTruthy(val interface{}) bool {
 	if val == nil {
 		return false
 	}
-	
+
 	v := reflect.ValueOf(val)
 	switch v.Kind() {
 	case reflect.Bool:

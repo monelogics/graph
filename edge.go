@@ -70,11 +70,11 @@ func NewWeightedEdge(from, to string, weight float64) *WeightedEdge {
 
 // LoopEdge represents an edge that creates a loop in the graph
 type LoopEdge struct {
-	From         string
-	To           string
+	From          string
+	To            string
 	MaxIterations int
 	LoopCondition func(*State, int) bool // State and current iteration
-	Metadata     map[string]any
+	Metadata      map[string]any
 }
 
 // NewLoopEdge creates a new loop edge

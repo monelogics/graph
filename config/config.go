@@ -11,16 +11,16 @@ import (
 type Config struct {
 	// LLM Provider Configuration
 	LLM LLMConfig `json:"llm"`
-	
+
 	// Tool Configuration
 	Tools ToolsConfig `json:"tools"`
-	
+
 	// Database Configuration
 	Database DatabaseConfig `json:"database"`
-	
+
 	// Application Configuration
 	App AppConfig `json:"app"`
-	
+
 	// Monitoring Configuration
 	Monitoring MonitoringConfig `json:"monitoring"`
 }
@@ -29,32 +29,32 @@ type Config struct {
 type LLMConfig struct {
 	// Gemini Configuration
 	Gemini ProviderConfig `json:"gemini"`
-	
+
 	// OpenAI Configuration
 	OpenAI ProviderConfig `json:"openai"`
-	
+
 	// Anthropic Configuration
 	Anthropic ProviderConfig `json:"anthropic"`
-	
+
 	// Default provider
 	DefaultProvider string `json:"default_provider"`
 }
 
 // ProviderConfig holds configuration for a specific LLM provider
 type ProviderConfig struct {
-	APIKey      string        `json:"api_key"`
-	BaseURL     string        `json:"base_url"`
-	DefaultModel string       `json:"default_model"`
-	Timeout     time.Duration `json:"timeout"`
-	MaxRetries  int          `json:"max_retries"`
-	Enabled     bool         `json:"enabled"`
+	APIKey       string        `json:"api_key"`
+	BaseURL      string        `json:"base_url"`
+	DefaultModel string        `json:"default_model"`
+	Timeout      time.Duration `json:"timeout"`
+	MaxRetries   int           `json:"max_retries"`
+	Enabled      bool          `json:"enabled"`
 }
 
 // ToolsConfig holds tool-related configuration
 type ToolsConfig struct {
 	HTTP HTTPToolConfig `json:"http"`
 	File FileToolConfig `json:"file"`
-	
+
 	// External API Keys
 	WeatherAPIKey string `json:"weather_api_key"`
 	NewsAPIKey    string `json:"news_api_key"`
@@ -64,8 +64,8 @@ type ToolsConfig struct {
 // HTTPToolConfig holds HTTP tool configuration
 type HTTPToolConfig struct {
 	Timeout    time.Duration `json:"timeout"`
-	MaxRetries int          `json:"max_retries"`
-	UserAgent  string       `json:"user_agent"`
+	MaxRetries int           `json:"max_retries"`
+	UserAgent  string        `json:"user_agent"`
 }
 
 // FileToolConfig holds file system tool configuration
@@ -82,12 +82,12 @@ type DatabaseConfig struct {
 	RedisURL      string `json:"redis_url"`
 	RedisPassword string `json:"redis_password"`
 	RedisDB       int    `json:"redis_db"`
-	
+
 	// PostgreSQL Configuration
 	DatabaseURL        string `json:"database_url"`
 	MaxConnections     int    `json:"max_connections"`
 	MaxIdleConnections int    `json:"max_idle_connections"`
-	
+
 	// SQLite Configuration
 	SQLitePath string `json:"sqlite_path"`
 }
@@ -98,13 +98,13 @@ type AppConfig struct {
 	Host        string `json:"host"`
 	Environment string `json:"environment"`
 	LogLevel    string `json:"log_level"`
-	
+
 	// Graph Execution
 	DefaultTimeout      time.Duration `json:"default_timeout"`
-	MaxConcurrentNodes  int          `json:"max_concurrent_nodes"`
-	EnableCheckpointing bool         `json:"enable_checkpointing"`
+	MaxConcurrentNodes  int           `json:"max_concurrent_nodes"`
+	EnableCheckpointing bool          `json:"enable_checkpointing"`
 	CheckpointInterval  time.Duration `json:"checkpoint_interval"`
-	
+
 	// Security
 	EnableAuth   bool   `json:"enable_auth"`
 	JWTSecret    string `json:"jwt_secret"`
@@ -117,12 +117,12 @@ type MonitoringConfig struct {
 	EnableMetrics bool   `json:"enable_metrics"`
 	MetricsPort   int    `json:"metrics_port"`
 	MetricsPath   string `json:"metrics_path"`
-	
+
 	// Tracing
-	EnableTracing      bool    `json:"enable_tracing"`
-	JaegerEndpoint     string  `json:"jaeger_endpoint"`
-	TraceSamplingRate  float64 `json:"trace_sampling_rate"`
-	
+	EnableTracing     bool    `json:"enable_tracing"`
+	JaegerEndpoint    string  `json:"jaeger_endpoint"`
+	TraceSamplingRate float64 `json:"trace_sampling_rate"`
+
 	// Logging
 	LogFormat   string `json:"log_format"`
 	LogOutput   string `json:"log_output"`
@@ -134,28 +134,28 @@ func LoadFromEnv() (*Config, error) {
 	config := &Config{
 		LLM: LLMConfig{
 			Gemini: ProviderConfig{
-				APIKey:      getEnv("GEMINI_API_KEY", ""),
-				BaseURL:     getEnv("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com"),
+				APIKey:       getEnv("GEMINI_API_KEY", ""),
+				BaseURL:      getEnv("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com"),
 				DefaultModel: getEnv("GEMINI_DEFAULT_MODEL", "gemini-pro"),
-				Timeout:     getEnvDuration("GEMINI_TIMEOUT", 30*time.Second),
-				MaxRetries:  getEnvInt("GEMINI_MAX_RETRIES", 3),
-				Enabled:     getEnv("GEMINI_API_KEY", "") != "",
+				Timeout:      getEnvDuration("GEMINI_TIMEOUT", 30*time.Second),
+				MaxRetries:   getEnvInt("GEMINI_MAX_RETRIES", 3),
+				Enabled:      getEnv("GEMINI_API_KEY", "") != "",
 			},
 			OpenAI: ProviderConfig{
-				APIKey:      getEnv("OPENAI_API_KEY", ""),
-				BaseURL:     getEnv("OPENAI_BASE_URL", "https://api.openai.com/v1"),
+				APIKey:       getEnv("OPENAI_API_KEY", ""),
+				BaseURL:      getEnv("OPENAI_BASE_URL", "https://api.openai.com/v1"),
 				DefaultModel: getEnv("OPENAI_DEFAULT_MODEL", "gpt-3.5-turbo"),
-				Timeout:     getEnvDuration("OPENAI_TIMEOUT", 30*time.Second),
-				MaxRetries:  getEnvInt("OPENAI_MAX_RETRIES", 3),
-				Enabled:     getEnv("OPENAI_API_KEY", "") != "",
+				Timeout:      getEnvDuration("OPENAI_TIMEOUT", 30*time.Second),
+				MaxRetries:   getEnvInt("OPENAI_MAX_RETRIES", 3),
+				Enabled:      getEnv("OPENAI_API_KEY", "") != "",
 			},
 			Anthropic: ProviderConfig{
-				APIKey:      getEnv("ANTHROPIC_API_KEY", ""),
-				BaseURL:     getEnv("ANTHROPIC_BASE_URL", "https://api.anthropic.com"),
+				APIKey:       getEnv("ANTHROPIC_API_KEY", ""),
+				BaseURL:      getEnv("ANTHROPIC_BASE_URL", "https://api.anthropic.com"),
 				DefaultModel: getEnv("ANTHROPIC_DEFAULT_MODEL", "claude-3-sonnet-20240229"),
-				Timeout:     getEnvDuration("ANTHROPIC_TIMEOUT", 30*time.Second),
-				MaxRetries:  getEnvInt("ANTHROPIC_MAX_RETRIES", 3),
-				Enabled:     getEnv("ANTHROPIC_API_KEY", "") != "",
+				Timeout:      getEnvDuration("ANTHROPIC_TIMEOUT", 30*time.Second),
+				MaxRetries:   getEnvInt("ANTHROPIC_MAX_RETRIES", 3),
+				Enabled:      getEnv("ANTHROPIC_API_KEY", "") != "",
 			},
 			DefaultProvider: getEnv("DEFAULT_LLM_PROVIDER", "gemini"),
 		},
@@ -209,7 +209,7 @@ func LoadFromEnv() (*Config, error) {
 			LogFilePath:       getEnv("LOG_FILE_PATH", "./logs/mlgraph.log"),
 		},
 	}
-	
+
 	return config, nil
 }
 
@@ -264,7 +264,7 @@ func (c *Config) Validate() error {
 	if !c.LLM.Gemini.Enabled && !c.LLM.OpenAI.Enabled && !c.LLM.Anthropic.Enabled {
 		return fmt.Errorf("at least one LLM provider must be configured")
 	}
-	
+
 	// Validate default provider
 	switch c.LLM.DefaultProvider {
 	case "gemini":
@@ -282,16 +282,16 @@ func (c *Config) Validate() error {
 	default:
 		return fmt.Errorf("invalid default provider: %s", c.LLM.DefaultProvider)
 	}
-	
+
 	// Validate port ranges
 	if c.App.Port < 1 || c.App.Port > 65535 {
 		return fmt.Errorf("invalid port: %d", c.App.Port)
 	}
-	
+
 	if c.Monitoring.MetricsPort < 1 || c.Monitoring.MetricsPort > 65535 {
 		return fmt.Errorf("invalid metrics port: %d", c.Monitoring.MetricsPort)
 	}
-	
+
 	return nil
 }
 

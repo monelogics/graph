@@ -101,7 +101,7 @@ func HTTPClient() *tools.ToolBuilder {
 
 			// Parse JSON response if possible
 			var responseData interface{}
-			if resp.Header.Get("Content-Type") != "" && 
+			if resp.Header.Get("Content-Type") != "" &&
 				strings.Contains(resp.Header.Get("Content-Type"), "application/json") {
 				if err := json.Unmarshal(respBody, &responseData); err == nil {
 					// Successfully parsed JSON

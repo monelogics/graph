@@ -28,7 +28,7 @@ func NewProviderRegistry() *ProviderRegistry {
 	registry.RegisterFactory("gemini", func(config *ProviderConfig) (Provider, error) {
 		return NewGeminiProvider(config)
 	})
-	
+
 	// Register mock provider for testing
 	registry.RegisterFactory("mock", func(config *ProviderConfig) (Provider, error) {
 		return NewMockProvider("mock"), nil

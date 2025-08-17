@@ -149,9 +149,9 @@ func FileWriter() *tools.ToolBuilder {
 			}
 
 			result := map[string]interface{}{
-				"path":      absPath,
-				"size":      info.Size(),
-				"modified":  info.ModTime(),
+				"path":          absPath,
+				"size":          info.Size(),
+				"modified":      info.ModTime(),
 				"bytes_written": len(content),
 			}
 
@@ -171,7 +171,7 @@ func FileWriter() *tools.ToolBuilder {
 			"path":    "/tmp/output.txt",
 			"content": "Hello, World!",
 		}, map[string]interface{}{
-			"path":         "/tmp/output.txt",
+			"path":          "/tmp/output.txt",
 			"bytes_written": 13,
 		})
 }
@@ -243,13 +243,13 @@ func DirectoryLister() *tools.ToolBuilder {
 					}
 
 					files = append(files, map[string]interface{}{
-						"name":       info.Name(),
-						"path":       path,
+						"name":          info.Name(),
+						"path":          path,
 						"relative_path": relPath,
-						"is_dir":     info.IsDir(),
-						"size":       info.Size(),
-						"modified":   info.ModTime(),
-						"mode":       info.Mode().String(),
+						"is_dir":        info.IsDir(),
+						"size":          info.Size(),
+						"modified":      info.ModTime(),
+						"mode":          info.Mode().String(),
 					})
 
 					return nil
@@ -344,14 +344,14 @@ func FileInfo() *tools.ToolBuilder {
 			}
 
 			result := map[string]interface{}{
-				"exists":    true,
-				"path":      absPath,
-				"name":      info.Name(),
-				"size":      info.Size(),
-				"is_dir":    info.IsDir(),
-				"mode":      info.Mode().String(),
+				"exists":     true,
+				"path":       absPath,
+				"name":       info.Name(),
+				"size":       info.Size(),
+				"is_dir":     info.IsDir(),
+				"mode":       info.Mode().String(),
 				"mode_octal": fmt.Sprintf("%o", info.Mode().Perm()),
-				"modified":  info.ModTime(),
+				"modified":   info.ModTime(),
 			}
 
 			// Add directory-specific info
@@ -400,9 +400,9 @@ func JSONFileProcessor() *tools.ToolBuilder {
 			var data interface{}
 			if err := json.Unmarshal(content, &data); err != nil {
 				return map[string]interface{}{
-					"valid":  false,
-					"error":  err.Error(),
-					"size":   len(content),
+					"valid": false,
+					"error": err.Error(),
+					"size":  len(content),
 				}, nil
 			}
 

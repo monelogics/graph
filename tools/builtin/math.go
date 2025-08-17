@@ -241,18 +241,18 @@ func Statistics() *tools.ToolBuilder {
 			q3 := percentile(sorted, 75)
 
 			return map[string]interface{}{
-				"count":      len(numbers),
-				"sum":        sum,
-				"mean":       mean,
-				"median":     median,
-				"min":        min,
-				"max":        max,
-				"range":      max - min,
-				"variance":   variance,
-				"std_dev":    stdDev,
-				"q1":         q1,
-				"q3":         q3,
-				"iqr":        q3 - q1,
+				"count":    len(numbers),
+				"sum":      sum,
+				"mean":     mean,
+				"median":   median,
+				"min":      min,
+				"max":      max,
+				"range":    max - min,
+				"variance": variance,
+				"std_dev":  stdDev,
+				"q1":       q1,
+				"q3":       q3,
+				"iqr":      q3 - q1,
 			}, nil
 		}).
 		ArrayParameter("numbers", "Array of numbers to analyze", tools.ParameterDefinition{

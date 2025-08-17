@@ -40,7 +40,7 @@ func main() {
 			hasAPIKey:   false,
 		},
 		{
-			name:        "Gemini Provider Demo", 
+			name:        "Gemini Provider Demo",
 			description: "Demonstrates graph execution with real Gemini API",
 			hasAPIKey:   cfg.LLM.Gemini.Enabled,
 		},
@@ -119,7 +119,7 @@ func runScenario(cfg *config.Config, scenario Scenario) error {
 				Required:    true,
 			},
 			"b": {
-				Type:        "number", 
+				Type:        "number",
 				Description: "Second number",
 				Required:    true,
 			},
@@ -158,10 +158,10 @@ func runScenario(cfg *config.Config, scenario Scenario) error {
 		}
 
 		question, _ := state.Get("question")
-		
+
 		fmt.Printf("📤 Question: %s\n", question)
 		fmt.Printf("📥 Response: %s\n", response)
-		
+
 		state.Set("processed", true)
 		return nil
 	})
@@ -188,12 +188,12 @@ func runScenario(cfg *config.Config, scenario Scenario) error {
 	// Execute graph for each question
 	for i, question := range questions {
 		fmt.Printf("\n💭 Question %d: %s\n", i+1, question)
-		
+
 		if err := executeSimpleGraph(graph, question); err != nil {
 			fmt.Printf("❌ Error processing question %d: %v\n", i+1, err)
 			continue
 		}
-		
+
 		fmt.Printf("✅ Question %d processed successfully\n", i+1)
 	}
 

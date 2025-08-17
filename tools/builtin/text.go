@@ -64,7 +64,7 @@ func TextTransformer() *tools.ToolBuilder {
 		}).
 		StringParameter("text", "The text to transform").Required().Add().
 		StringParameter("operation", "The transformation operation").
-		Enum("uppercase", "lowercase", "title", "reverse", "trim", "length", 
+		Enum("uppercase", "lowercase", "title", "reverse", "trim", "length",
 			"word_count", "char_count", "line_count", "snake_case", "camel_case", "kebab_case").
 		Required().Add().
 		Capability(tools.CapabilityReadOnly).
@@ -140,10 +140,10 @@ func TextSearchReplace() *tools.ToolBuilder {
 			}
 
 			return map[string]interface{}{
-				"result":     result,
-				"changed":    result != text,
+				"result":          result,
+				"changed":         result != text,
 				"original_length": len(text),
-				"new_length":     len(result),
+				"new_length":      len(result),
 			}, nil
 		}).
 		StringParameter("text", "The text to search in").Required().Add().
@@ -446,7 +446,7 @@ func toCamelCase(s string) string {
 	if len(words) == 0 {
 		return s
 	}
-	
+
 	result := strings.ToLower(words[0])
 	for _, word := range words[1:] {
 		if len(word) > 0 {

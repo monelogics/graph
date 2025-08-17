@@ -55,7 +55,7 @@ func (m *MockProvider) GenerateContent(ctx context.Context, req *GenerateRequest
 			break
 		}
 	}
-	
+
 	// Look for a predefined response
 	response := m.responses[prompt]
 	if response == "" {
@@ -84,8 +84,8 @@ func (m *MockProvider) GenerateContent(ctx context.Context, req *GenerateRequest
 	}
 
 	return &GenerateResponse{
-		Content:   response,
-		ToolCalls: toolCalls,
+		Content:      response,
+		ToolCalls:    toolCalls,
 		FinishReason: FinishReasonStop,
 		Usage: TokenUsage{
 			PromptTokens:     len(strings.Fields(prompt)),
@@ -106,10 +106,10 @@ func (m *MockProvider) GenerateContentStream(ctx context.Context, req *GenerateR
 	}
 
 	ch := make(chan *StreamChunk, 10)
-	
+
 	go func() {
 		defer close(ch)
-		
+
 		// Extract prompt from messages
 		var prompt string
 		for _, msg := range req.Messages {
@@ -118,7 +118,7 @@ func (m *MockProvider) GenerateContentStream(ctx context.Context, req *GenerateR
 				break
 			}
 		}
-		
+
 		response := m.responses[prompt]
 		if response == "" {
 			response = fmt.Sprintf("Mock streaming response to: %s", prompt)
@@ -153,23 +153,23 @@ func (m *MockProvider) ListModels(ctx context.Context) ([]ModelInfo, error) {
 	if m.shouldError {
 		return nil, fmt.Errorf("%s", m.errorMessage)
 	}
-	
+
 	return []ModelInfo{
 		{
-			ID:           "mock-model-1",
-			Name:         "Mock Model 1",
-			Description:  "A basic mock model for testing",
+			ID:            "mock-model-1",
+			Name:          "Mock Model 1",
+			Description:   "A basic mock model for testing",
 			ContextWindow: 4096,
-			MaxTokens:    1024,
-			Capabilities: []string{"text_generation"},
+			MaxTokens:     1024,
+			Capabilities:  []string{"text_generation"},
 		},
 		{
-			ID:           "mock-model-2",
-			Name:         "Mock Model 2",
-			Description:  "An advanced mock model for testing",
+			ID:            "mock-model-2",
+			Name:          "Mock Model 2",
+			Description:   "An advanced mock model for testing",
 			ContextWindow: 8192,
-			MaxTokens:    2048,
-			Capabilities: []string{"text_generation", "function_calling"},
+			MaxTokens:     2048,
+			Capabilities:  []string{"text_generation", "function_calling"},
 		},
 	}, nil
 }
