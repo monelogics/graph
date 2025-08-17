@@ -195,7 +195,8 @@ func TestFunctionNodeError(t *testing.T) {
 }
 
 func TestLLMNode(t *testing.T) {
-	node := NewLLMNode("llm", "gemini", "gemini-pro")
+	// Use mock provider for testing
+	node := NewLLMNode("llm", "mock", "mock-model-1")
 	node.OutputKey = "response"
 	node.SystemPrompt = "You are a helpful assistant"
 	node.PromptTemplate = "Answer: {question}"
@@ -206,7 +207,7 @@ func TestLLMNode(t *testing.T) {
 		t.Errorf("Expected type %s, got %s", NodeTypeLLM, node.GetType())
 	}
 
-	// Test execution (placeholder implementation)
+	// Test execution
 	state := NewState()
 	state.Set("question", "What is 2+2?")
 
@@ -235,12 +236,12 @@ func TestLLMNode(t *testing.T) {
 		t.Error("Expected validation error for node without provider")
 	}
 
-	invalidNode.Provider = "gemini"
+	invalidNode.Provider = "mock"
 	if err := invalidNode.Validate(); err == nil {
 		t.Error("Expected validation error for node without model")
 	}
 
-	invalidNode.Model = "gemini-pro"
+	invalidNode.Model = "mock-model-1"
 	if err := invalidNode.Validate(); err == nil {
 		t.Error("Expected validation error for node without output key")
 	}
@@ -253,7 +254,7 @@ func TestLLMNode(t *testing.T) {
 }
 
 func TestLLMNodeTools(t *testing.T) {
-	node := NewLLMNode("llm", "gemini", "gemini-pro")
+	node := NewLLMNode("llm", "mock", "mock-model-1")
 	node.OutputKey = "response"
 
 	// Add a tool
@@ -544,7 +545,7 @@ func TestNodeBuilderLLM(t *testing.T) {
 	builder := NewNodeBuilder(NodeTypeLLM, "llm")
 	_, err := builder.
 		WithName("LLM Node").
-		WithLLMConfig("gemini", "gemini-pro", 0.9).
+		WithLLMConfig("mock", "mock-model-1", 0.9).
 		Build()
 
 	if err == nil {
@@ -552,13 +553,14 @@ func TestNodeBuilderLLM(t *testing.T) {
 	}
 
 	// Build a valid LLM node
-	llmNode := NewLLMNode("llm", "gemini", "gemini-pro")
+	llmNode := NewLLMNode("llm", "mock", "mock-model-1")
 	llmNode.OutputKey = "response"
+	llmNode.PromptTemplate = "Answer: {question}"
 
 	builder2 := &NodeBuilder{node: llmNode}
 	node2, err := builder2.
 		WithName("Valid LLM").
-		WithLLMConfig("gemini", "gemini-pro", 0.5).
+		WithLLMConfig("mock", "mock-model-1", 0.5).
 		Build()
 
 	if err != nil {

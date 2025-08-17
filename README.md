@@ -21,6 +21,37 @@ ML-Graph is a Go library for building stateful, multi-agent workflows with Large
 go get github.com/monelogics/ml-graph
 ```
 
+## Configuration
+
+Before using ML-Graph, you'll need to configure API keys for LLM providers:
+
+1. Copy the environment example file:
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Add your API keys to `.env`:
+   ```bash
+   # Required: At least one LLM provider
+   GEMINI_API_KEY=your_gemini_api_key_here
+   
+   # Optional: Additional providers
+   OPENAI_API_KEY=your_openai_api_key_here
+   ANTHROPIC_API_KEY=your_anthropic_api_key_here
+   ```
+
+3. Load configuration in your application:
+   ```go
+   import "github.com/monelogics/ml-graph/config"
+   
+   cfg, err := config.LoadFromEnv()
+   if err != nil {
+       log.Fatal(err)
+   }
+   ```
+
+See [Configuration Guide](docs/CONFIGURATION.md) for detailed setup instructions.
+
 ## Quick Start
 
 ### Basic Function Node Example

@@ -3,6 +3,10 @@ package mlgraph
 import (
 	"context"
 	"fmt"
+	"strings"
+	"time"
+
+	"github.com/monelogics/ml-graph/llm"
 )
 
 // NodeType represents the type of a node
@@ -197,6 +201,16 @@ type LLMNode struct {
 	MaxTokens int
 	// Tools available for function calling
 	Tools []Tool
+	// Streaming enables streaming response
+	Streaming bool
+	// StreamOutputKey is where to store streaming chunks (optional)
+	StreamOutputKey string
+	// ProviderConfig holds provider-specific configuration
+	ProviderConfig *llm.ProviderConfig
+	// Variables for prompt templating
+	Variables map[string]interface{}
+	// ConversationKey specifies the state key for conversation history
+	ConversationKey string
 }
 
 // Tool represents a function that can be called by the LLM
@@ -233,19 +247,494 @@ func NewLLMNode(id, provider, model string) *LLMNode {
 	}
 }
 
-// Execute runs the LLM call (placeholder - actual implementation in llm package)
+// Execute runs the LLM call using the configured provider
 func (n *LLMNode) Execute(ctx context.Context, state *State) error {
-	// This will be implemented when we add Gemini integration
-	// For now, just validate and set a placeholder response
-	
 	if n.OutputKey == "" {
 		return fmt.Errorf("LLM node %s must have an output key", n.ID)
 	}
 
-	// Placeholder: In real implementation, this would call the LLM
-	state.Set(n.OutputKey, fmt.Sprintf("LLM response from %s/%s", n.Provider, n.Model))
+	// Create or get LLM provider
+	provider, err := n.getProvider()
+	if err != nil {
+		return fmt.Errorf("failed to get LLM provider: %w", err)
+	}
+
+	// Build the request
+	req, err := n.buildRequest(state)
+	if err != nil {
+		return fmt.Errorf("failed to build LLM request: %w", err)
+	}
+
+	// Execute LLM call
+	if n.Streaming {
+		return n.executeStreaming(ctx, provider, req, state)
+	}
+	return n.executeNonStreaming(ctx, provider, req, state)
+}
+
+// getProvider returns the LLM provider for this node
+func (n *LLMNode) getProvider() (llm.Provider, error) {
+	// Try to get existing provider from global registry
+	if provider, exists := llm.GetProvider(fmt.Sprintf("%s_%s", n.Provider, n.ID)); exists {
+		return provider, nil
+	}
+
+	// Create new provider
+	config := n.ProviderConfig
+	if config == nil {
+		config = &llm.ProviderConfig{
+			Timeout: 30 * time.Second,
+			RetryConfig: llm.DefaultRetryConfig(),
+		}
+	}
+
+	provider, err := llm.CreateProvider(n.Provider, config)
+	if err != nil {
+		return nil, err
+	}
+
+	// Register provider for reuse
+	llm.RegisterProvider(fmt.Sprintf("%s_%s", n.Provider, n.ID), provider)
+	return provider, nil
+}
+
+// buildRequest builds the LLM request from the node configuration and state
+func (n *LLMNode) buildRequest(state *State) (*llm.GenerateRequest, error) {
+	req := &llm.GenerateRequest{
+		Model: n.Model,
+	}
+
+	// Set generation parameters
+	if n.Temperature > 0 {
+		req.Temperature = &n.Temperature
+	}
+	if n.MaxTokens > 0 {
+		req.MaxTokens = &n.MaxTokens
+	}
+	req.Stream = n.Streaming
+
+	// Handle conversation history
+	if n.ConversationKey != "" {
+		if history, exists := state.Get(n.ConversationKey); exists {
+			if messages, ok := history.([]llm.Message); ok {
+				req.Messages = messages
+			}
+		}
+	}
+
+	// Add tools if configured
+	if len(n.Tools) > 0 {
+		toolDefs, err := n.convertToolsToLLMFormat()
+		if err != nil {
+			return nil, fmt.Errorf("failed to convert tools: %w", err)
+		}
+		req.Tools = toolDefs
+	}
+
+	// Build prompt from template or direct content
+	if n.PromptTemplate != "" {
+		return n.buildFromTemplate(req, state)
+	}
+
+	return n.buildFromInputs(req, state)
+}
+
+// buildFromTemplate builds request using prompt template
+func (n *LLMNode) buildFromTemplate(req *llm.GenerateRequest, state *State) (*llm.GenerateRequest, error) {
+	// Create prompt builder
+	builder := llm.NewPromptBuilder()
+
+	// Set system prompt if provided
+	if n.SystemPrompt != "" {
+		builder.SystemPrompt(n.SystemPrompt)
+	}
+
+	// Set user prompt from template
+	builder.UserPrompt(n.PromptTemplate)
+
+	// Collect variables from state and node variables
+	variables := make(map[string]interface{})
 	
+	// Add node variables
+	if n.Variables != nil {
+		for k, v := range n.Variables {
+			variables[k] = v
+		}
+	}
+
+	// Add input keys from state
+	for _, key := range n.InputKeys {
+		if value, exists := state.Get(key); exists {
+			variables[key] = value
+		}
+	}
+
+	// Add all state data if no specific input keys
+	if len(n.InputKeys) == 0 {
+		for key, value := range state.All() {
+			variables[key] = value
+		}
+	}
+
+	builder.SetVariables(variables)
+
+	// Build the final request
+	builtReq, err := builder.Build()
+	if err != nil {
+		return nil, err
+	}
+
+	// Merge with existing request
+	req.Messages = append(req.Messages, builtReq.Messages...)
+	if builtReq.SystemPrompt != "" {
+		req.SystemPrompt = builtReq.SystemPrompt
+	}
+
+	return req, nil
+}
+
+// buildFromInputs builds request from input keys and prompts
+func (n *LLMNode) buildFromInputs(req *llm.GenerateRequest, state *State) (*llm.GenerateRequest, error) {
+	// Add system prompt
+	if n.SystemPrompt != "" {
+		req.SystemPrompt = n.SystemPrompt
+	}
+
+	// Build user message from input keys
+	var userContent []string
+	for _, key := range n.InputKeys {
+		if value, exists := state.Get(key); exists {
+			userContent = append(userContent, fmt.Sprintf("%s: %v", key, value))
+		}
+	}
+
+	// If no input keys specified, create a generic message
+	if len(userContent) == 0 {
+		userContent = append(userContent, "Please respond based on the current context.")
+	}
+
+	req.Messages = append(req.Messages, llm.Message{
+		Role:    llm.RoleUser,
+		Content: strings.Join(userContent, "\n"),
+	})
+
+	return req, nil
+}
+
+// executeNonStreaming executes a non-streaming LLM call
+func (n *LLMNode) executeNonStreaming(ctx context.Context, provider llm.Provider, req *llm.GenerateRequest, state *State) error {
+	response, err := provider.GenerateContent(ctx, req)
+	if err != nil {
+		return fmt.Errorf("LLM generation failed: %w", err)
+	}
+
+	// Store the response
+	state.Set(n.OutputKey, response.Content)
+
+	// Store additional response metadata
+	state.Set(n.OutputKey+"_usage", response.Usage)
+	state.Set(n.OutputKey+"_finish_reason", string(response.FinishReason))
+
+	// Handle tool calls if present
+	if len(response.ToolCalls) > 0 {
+		state.Set(n.OutputKey+"_tool_calls", response.ToolCalls)
+		
+		// Execute tool calls if configured
+		if len(n.Tools) > 0 {
+			toolResults, err := n.executeToolCalls(response.ToolCalls, state)
+			if err != nil {
+				return fmt.Errorf("tool execution failed: %w", err)
+			}
+			state.Set(n.OutputKey+"_tool_results", toolResults)
+			
+			// If we have tool results, we might want to continue the conversation
+			if n.ConversationKey != "" {
+				n.updateConversationWithToolResults(state, req.Messages, response, toolResults)
+			}
+		}
+		
+		// Update conversation history if configured
+		if n.ConversationKey != "" {
+			n.updateConversationHistory(state, req.Messages, response)
+		}
+	}
+
 	return nil
+}
+
+// executeStreaming executes a streaming LLM call
+func (n *LLMNode) executeStreaming(ctx context.Context, provider llm.Provider, req *llm.GenerateRequest, state *State) error {
+	chunkChan, err := provider.GenerateContentStream(ctx, req)
+	if err != nil {
+		return fmt.Errorf("LLM streaming failed: %w", err)
+	}
+
+	var fullContent strings.Builder
+	var chunks []llm.StreamChunk
+	var finalUsage *llm.TokenUsage
+	var finalFinishReason *llm.FinishReason
+
+	// Process stream chunks
+	for chunk := range chunkChan {
+		if chunk.Error != nil {
+			return fmt.Errorf("streaming error: %w", chunk.Error)
+		}
+
+		chunks = append(chunks, *chunk)
+
+		if chunk.ContentDelta != "" {
+			fullContent.WriteString(chunk.ContentDelta)
+			
+			// Store intermediate content if streaming output key is configured
+			if n.StreamOutputKey != "" {
+				state.Set(n.StreamOutputKey, chunk)
+			}
+		}
+
+		if chunk.Usage != nil {
+			finalUsage = chunk.Usage
+		}
+
+		if chunk.FinishReason != nil {
+			finalFinishReason = chunk.FinishReason
+		}
+
+		if chunk.Done {
+			break
+		}
+	}
+
+	// Store final results
+	state.Set(n.OutputKey, fullContent.String())
+	
+	if finalUsage != nil {
+		state.Set(n.OutputKey+"_usage", *finalUsage)
+	}
+	
+	if finalFinishReason != nil {
+		state.Set(n.OutputKey+"_finish_reason", string(*finalFinishReason))
+	}
+
+	// Store all chunks if streaming output is configured
+	if n.StreamOutputKey != "" {
+		state.Set(n.StreamOutputKey+"_all", chunks)
+	}
+
+	return nil
+}
+
+// updateConversationHistory updates the conversation history in state
+func (n *LLMNode) updateConversationHistory(state *State, messages []llm.Message, response *llm.GenerateResponse) {
+	// Get existing history
+	var history []llm.Message
+	if existing, exists := state.Get(n.ConversationKey); exists {
+		if msgs, ok := existing.([]llm.Message); ok {
+			history = msgs
+		}
+	}
+
+	// Add new messages
+	history = append(history, messages...)
+	
+	// Add response as assistant message
+	assistantMsg := llm.Message{
+		Role:    llm.RoleAssistant,
+		Content: response.Content,
+	}
+	
+	if len(response.ToolCalls) > 0 {
+		assistantMsg.ToolCalls = response.ToolCalls
+	}
+	
+	history = append(history, assistantMsg)
+
+	// Store updated history
+	state.Set(n.ConversationKey, history)
+}
+
+// SetVariable sets a template variable
+func (n *LLMNode) SetVariable(key string, value interface{}) *LLMNode {
+	if n.Variables == nil {
+		n.Variables = make(map[string]interface{})
+	}
+	n.Variables[key] = value
+	return n
+}
+
+// SetVariables sets multiple template variables
+func (n *LLMNode) SetVariables(variables map[string]interface{}) *LLMNode {
+	if n.Variables == nil {
+		n.Variables = make(map[string]interface{})
+	}
+	for k, v := range variables {
+		n.Variables[k] = v
+	}
+	return n
+}
+
+// EnableStreaming enables streaming mode
+func (n *LLMNode) EnableStreaming(streamOutputKey string) *LLMNode {
+	n.Streaming = true
+	n.StreamOutputKey = streamOutputKey
+	return n
+}
+
+// SetProviderConfig sets the provider configuration
+func (n *LLMNode) SetProviderConfig(config *llm.ProviderConfig) *LLMNode {
+	n.ProviderConfig = config
+	return n
+}
+
+// SetConversationHistory sets the conversation history key
+func (n *LLMNode) SetConversationHistory(key string) *LLMNode {
+	n.ConversationKey = key
+	return n
+}
+
+// AddTool adds a tool to the LLM node
+func (n *LLMNode) AddTool(tool Tool) *LLMNode {
+	n.Tools = append(n.Tools, tool)
+	return n
+}
+
+// AddTools adds multiple tools to the LLM node
+func (n *LLMNode) AddTools(tools []Tool) *LLMNode {
+	n.Tools = append(n.Tools, tools...)
+	return n
+}
+
+// convertToolsToLLMFormat converts node tools to LLM format
+func (n *LLMNode) convertToolsToLLMFormat() ([]llm.ToolDefinition, error) {
+	var toolDefs []llm.ToolDefinition
+
+	for _, tool := range n.Tools {
+		// Convert tool parameters to JSON schema
+		parameters := make(map[string]interface{})
+		properties := make(map[string]interface{})
+		required := []string{}
+
+		for paramName, param := range tool.Parameters {
+			paramSchema := map[string]interface{}{
+				"type":        param.Type,
+				"description": param.Description,
+			}
+			
+			if param.Default != nil {
+				paramSchema["default"] = param.Default
+			}
+			
+			properties[paramName] = paramSchema
+			
+			if param.Required {
+				required = append(required, paramName)
+			}
+		}
+
+		parameters["type"] = "object"
+		parameters["properties"] = properties
+		if len(required) > 0 {
+			parameters["required"] = required
+		}
+
+		toolDef := llm.ToolDefinition{
+			Type: "function",
+			Function: llm.FunctionDefinition{
+				Name:        tool.Name,
+				Description: tool.Description,
+				Parameters:  parameters,
+			},
+		}
+
+		toolDefs = append(toolDefs, toolDef)
+	}
+
+	return toolDefs, nil
+}
+
+// executeToolCalls executes tool calls from the LLM
+func (n *LLMNode) executeToolCalls(toolCalls []llm.ToolCall, state *State) ([]llm.ToolResult, error) {
+	var results []llm.ToolResult
+
+	for _, toolCall := range toolCalls {
+		if toolCall.Type != "function" {
+			continue
+		}
+
+		// Find the corresponding tool
+		var tool *Tool
+		for i := range n.Tools {
+			if n.Tools[i].Name == toolCall.Function.Name {
+				tool = &n.Tools[i]
+				break
+			}
+		}
+
+		if tool == nil {
+			result := llm.ToolResult{
+				ToolCallID: toolCall.ID,
+				Error:      fmt.Sprintf("tool %s not found", toolCall.Function.Name),
+			}
+			results = append(results, result)
+			continue
+		}
+
+		// Execute the tool
+		output, err := tool.Function(toolCall.Function.Arguments)
+		result := llm.ToolResult{
+			ToolCallID: toolCall.ID,
+			Content:    output,
+		}
+
+		if err != nil {
+			result.Error = err.Error()
+		}
+
+		results = append(results, result)
+
+		// Store individual tool result in state for debugging
+		resultKey := fmt.Sprintf("%s_tool_%s_result", n.OutputKey, tool.Name)
+		state.Set(resultKey, result)
+	}
+
+	return results, nil
+}
+
+// updateConversationWithToolResults updates conversation with tool call results
+func (n *LLMNode) updateConversationWithToolResults(state *State, messages []llm.Message, response *llm.GenerateResponse, toolResults []llm.ToolResult) {
+	// Get existing history
+	var history []llm.Message
+	if existing, exists := state.Get(n.ConversationKey); exists {
+		if msgs, ok := existing.([]llm.Message); ok {
+			history = msgs
+		}
+	}
+
+	// Add original messages
+	history = append(history, messages...)
+
+	// Add assistant message with tool calls
+	assistantMsg := llm.Message{
+		Role:      llm.RoleAssistant,
+		Content:   response.Content,
+		ToolCalls: response.ToolCalls,
+	}
+	history = append(history, assistantMsg)
+
+	// Add tool result messages
+	for _, result := range toolResults {
+		toolMsg := llm.Message{
+			Role:        llm.RoleTool,
+			Content:     fmt.Sprintf("%v", result.Content),
+			ToolResults: []llm.ToolResult{result},
+		}
+		if result.Error != "" {
+			toolMsg.Content = fmt.Sprintf("Error: %s", result.Error)
+		}
+		history = append(history, toolMsg)
+	}
+
+	// Store updated history
+	state.Set(n.ConversationKey, history)
 }
 
 // Validate checks if the LLM node is valid
@@ -265,6 +754,12 @@ func (n *LLMNode) Validate() error {
 	if n.Temperature < 0 || n.Temperature > 2 {
 		return fmt.Errorf("LLM node %s temperature must be between 0 and 2", n.ID)
 	}
+	
+	// Validate that we have either a template or input keys
+	if n.PromptTemplate == "" && len(n.InputKeys) == 0 {
+		return fmt.Errorf("LLM node %s must have either a prompt template or input keys", n.ID)
+	}
+	
 	return nil
 }
 
