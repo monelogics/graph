@@ -1,23 +1,28 @@
 # Examples
 
-This directory contains example applications demonstrating various features of ML-Graph.
+This directory contains example applications demonstrating various features of ML-Graph. Each example is in its own directory with independent dependencies.
 
 ## Running Examples
 
 1. **Set up configuration**: Copy `.env.example` to `.env` and add your API keys:
    ```bash
-   cp ../.env.example ../.env
+   cp .env.example .env
    # Edit .env with your API keys
    ```
 
 2. **Run an example**:
    ```bash
-   go run config_example.go
+   # Navigate to the example directory
+   cd examples/demo
+   go run main.go
+   
+   # Or run from project root
+   cd demo && go run main.go
    ```
 
 ## Available Examples
 
-### demo_simple.go
+### `demo/` - Simple Demo
 **🎯 Start here!** A beginner-friendly demonstration that works without API keys:
 - Shows both mock and real provider usage
 - Simple graph with LLM node, tools, and processing
@@ -30,7 +35,9 @@ This directory contains example applications demonstrating various features of M
 - Sequential graph execution
 - State management between nodes
 
-### config_example.go
+**Run:** `cd demo && go run main.go`
+
+### `config/` - Configuration Example
 Demonstrates how to:
 - Load configuration from environment variables
 - Create LLM nodes with proper configuration
@@ -43,7 +50,9 @@ Demonstrates how to:
 - Mock provider fallback
 - Graph execution with configured nodes
 
-### gemini_simple_graph.go
+**Run:** `cd config && go run main.go`
+
+### `gemini-simple/` - Simple Gemini Integration
 A comprehensive example using Google's Gemini LLM in a simple graph workflow:
 - Real Gemini API integration with proper error handling
 - Multi-node graph execution with state management
@@ -58,7 +67,9 @@ A comprehensive example using Google's Gemini LLM in a simple graph workflow:
 - State management between nodes
 - Error handling and validation
 
-### gemini_with_tools.go
+**Run:** `cd gemini-simple && go run main.go`
+
+### `gemini-advanced/` - Advanced Gemini with Tools
 Advanced example showcasing Gemini with comprehensive tool integration:
 - Multiple specialized tools (calculator, text processing, statistics, file operations)
 - Complex graph workflows with conditional logic
@@ -73,36 +84,38 @@ Advanced example showcasing Gemini with comprehensive tool integration:
 - Tool result processing
 - Statistics and data analysis capabilities
 
+**Run:** `cd gemini-advanced && go run main.go`
+
 ### Basic Usage
 
 #### Quick Start Demo
 ```bash
 # Start with the simple demo (works without API keys)
-go run demo_simple.go
+cd demo && go run main.go
 
 # Or with your API key for real Gemini integration
-GEMINI_API_KEY=your_key_here go run demo_simple.go
+cd demo && GEMINI_API_KEY=your_key_here go run main.go
 ```
 
 #### Configuration Example
 ```bash
 # Run with mock provider (no API keys needed)
-ENVIRONMENT=test go run config_example.go
+cd config && ENVIRONMENT=test go run main.go
 
 # Run with real provider (requires API key)
-GEMINI_API_KEY=your_key_here go run config_example.go
+cd config && GEMINI_API_KEY=your_key_here go run main.go
 ```
 
 #### Gemini Examples
 ```bash
 # Simple Gemini graph example
-GEMINI_API_KEY=your_key_here go run gemini_simple_graph.go
+cd gemini-simple && GEMINI_API_KEY=your_key_here go run main.go
 
 # Advanced Gemini with tools
-GEMINI_API_KEY=your_key_here go run gemini_with_tools.go
+cd gemini-advanced && GEMINI_API_KEY=your_key_here go run main.go
 
 # Run in development mode with debug logging
-GEMINI_API_KEY=your_key_here ENVIRONMENT=development LOG_LEVEL=debug go run gemini_simple_graph.go
+cd gemini-simple && GEMINI_API_KEY=your_key_here ENVIRONMENT=development LOG_LEVEL=debug go run main.go
 ```
 
 #### Getting Your Gemini API Key
