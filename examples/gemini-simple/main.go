@@ -9,6 +9,7 @@ import (
 
 	"github.com/monelogics/ml-graph"
 	"github.com/monelogics/ml-graph/config"
+	"github.com/monelogics/ml-graph/llm"
 	"github.com/monelogics/ml-graph/tools/builtin"
 )
 
@@ -136,6 +137,16 @@ func createGeminiNode(cfg *config.Config) *mlgraph.LLMNode {
 	// Create LLM node with Gemini configuration
 	node := mlgraph.NewLLMNode("gemini", "gemini", cfg.LLM.Gemini.DefaultModel)
 
+	// Set the provider configuration with API key
+	node.ProviderConfig = &llm.ProviderConfig{
+		APIKey:  cfg.LLM.Gemini.APIKey,
+		BaseURL: cfg.LLM.Gemini.BaseURL,
+		Timeout: cfg.LLM.Gemini.Timeout,
+		RetryConfig: llm.RetryConfig{
+			MaxRetries: cfg.LLM.Gemini.MaxRetries,
+		},
+	}
+
 	// Configure the node
 	node.OutputKey = "llm_response"
 	node.SystemPrompt = `You are a helpful and knowledgeable AI assistant. 
@@ -143,12 +154,15 @@ Provide clear, accurate, and concise answers to user questions.
 If you need to perform calculations, you can use the available tools.
 Always be friendly and professional in your responses.`
 
-	node.PromptTemplate = `Please answer the following question: {clean_question}
+	node.PromptTemplate = `Please answer the following question: {{.clean_question}}
 
 Take your time to think through the answer and provide a helpful response.`
 
 	node.Temperature = 0.7
 	node.MaxTokens = 1000
+	
+	// Set input keys so the prompt template can access the variables
+	node.InputKeys = []string{"clean_question"}
 
 	// Add some useful tools for the LLM
 	calculatorTool := mlgraph.Tool{

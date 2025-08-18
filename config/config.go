@@ -3,8 +3,11 @@ package config
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 	"time"
+
+	"github.com/joho/godotenv"
 )
 
 // Config holds all configuration for ML-Graph
@@ -129,8 +132,44 @@ type MonitoringConfig struct {
 	LogFilePath string `json:"log_file_path"`
 }
 
+// LoadEnvFile loads environment variables from .env file
+// It searches for .env in the current directory and parent directories up to the project root
+func LoadEnvFile() error {
+	// Try to find .env file in current directory or parent directories
+	dir, err := os.Getwd()
+	if err != nil {
+		return err
+	}
+
+	// Search up to 5 parent directories for .env file
+	for i := 0; i < 5; i++ {
+		envPath := filepath.Join(dir, ".env")
+		if _, err := os.Stat(envPath); err == nil {
+			// Found .env file, load it
+			if err := godotenv.Load(envPath); err != nil {
+				return fmt.Errorf("failed to load .env from %s: %w", envPath, err)
+			}
+			return nil
+		}
+
+		// Move to parent directory
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			// Reached root directory
+			break
+		}
+		dir = parent
+	}
+
+	// No .env file found, but that's okay - we'll use environment variables
+	return nil
+}
+
 // LoadFromEnv loads configuration from environment variables
 func LoadFromEnv() (*Config, error) {
+	// Try to load .env file first (ignore errors as it's optional)
+	_ = LoadEnvFile()
+
 	config := &Config{
 		LLM: LLMConfig{
 			Gemini: ProviderConfig{

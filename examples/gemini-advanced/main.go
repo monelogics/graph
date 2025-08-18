@@ -9,6 +9,7 @@ import (
 
 	"github.com/monelogics/ml-graph"
 	"github.com/monelogics/ml-graph/config"
+	"github.com/monelogics/ml-graph/llm"
 	"github.com/monelogics/ml-graph/tools/builtin"
 )
 
@@ -162,6 +163,16 @@ func runToolExample(cfg *config.Config, example Example) error {
 
 func createAdvancedGeminiNode(cfg *config.Config) *mlgraph.LLMNode {
 	node := mlgraph.NewLLMNode("gemini_advanced", "gemini", cfg.LLM.Gemini.DefaultModel)
+
+	// Set the provider configuration with API key
+	node.ProviderConfig = &llm.ProviderConfig{
+		APIKey:  cfg.LLM.Gemini.APIKey,
+		BaseURL: cfg.LLM.Gemini.BaseURL,
+		Timeout: cfg.LLM.Gemini.Timeout,
+		RetryConfig: llm.RetryConfig{
+			MaxRetries: cfg.LLM.Gemini.MaxRetries,
+		},
+	}
 
 	node.OutputKey = "llm_response"
 	node.SystemPrompt = `You are an advanced AI assistant with access to various tools and capabilities.

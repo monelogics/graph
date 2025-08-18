@@ -501,7 +501,70 @@ func (g *GeminiProvider) convertToolsToGemini(tools []ToolDefinition) ([]*genai.
 }
 
 func (g *GeminiProvider) convertParametersToSchema(params map[string]interface{}) (*genai.Schema, error) {
-	// Convert JSON schema to Gemini schema
+	// Handle the conversion of type strings to genai.Type
+	if typeStr, ok := params["type"].(string); ok {
+		// Convert string type to genai.Type
+		var schemaType genai.Type
+		switch typeStr {
+		case "object":
+			schemaType = genai.TypeObject
+		case "array":
+			schemaType = genai.TypeArray
+		case "string":
+			schemaType = genai.TypeString
+		case "number":
+			schemaType = genai.TypeNumber
+		case "integer":
+			schemaType = genai.TypeInteger
+		case "boolean":
+			schemaType = genai.TypeBoolean
+		default:
+			schemaType = genai.TypeString // Default to string
+		}
+
+		schema := &genai.Schema{
+			Type: schemaType,
+		}
+
+		// Handle properties for object type
+		if schemaType == genai.TypeObject {
+			if props, ok := params["properties"].(map[string]interface{}); ok {
+				properties := make(map[string]*genai.Schema)
+				for propName, propValue := range props {
+					if propMap, ok := propValue.(map[string]interface{}); ok {
+						propSchema, err := g.convertParametersToSchema(propMap)
+						if err != nil {
+							return nil, err
+						}
+						properties[propName] = propSchema
+					}
+				}
+				schema.Properties = properties
+			}
+
+			// Handle required fields
+			if required, ok := params["required"].([]string); ok {
+				schema.Required = required
+			} else if required, ok := params["required"].([]interface{}); ok {
+				requiredStrings := make([]string, 0, len(required))
+				for _, r := range required {
+					if s, ok := r.(string); ok {
+						requiredStrings = append(requiredStrings, s)
+					}
+				}
+				schema.Required = requiredStrings
+			}
+		}
+
+		// Handle description
+		if desc, ok := params["description"].(string); ok {
+			schema.Description = desc
+		}
+
+		return schema, nil
+	}
+
+	// Fallback: try to unmarshal directly (shouldn't happen normally)
 	schemaBytes, err := json.Marshal(params)
 	if err != nil {
 		return nil, err

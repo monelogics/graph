@@ -91,6 +91,15 @@ func runScenario(cfg *config.Config, scenario Scenario) error {
 	if scenario.hasAPIKey && cfg.LLM.Gemini.Enabled {
 		fmt.Println("🤖 Using Gemini provider")
 		llmNode = mlgraph.NewLLMNode("llm", "gemini", cfg.LLM.Gemini.DefaultModel)
+		// Set the provider configuration with API key
+		llmNode.ProviderConfig = &llm.ProviderConfig{
+			APIKey:  cfg.LLM.Gemini.APIKey,
+			BaseURL: cfg.LLM.Gemini.BaseURL,
+			Timeout: cfg.LLM.Gemini.Timeout,
+			RetryConfig: llm.RetryConfig{
+				MaxRetries: cfg.LLM.Gemini.MaxRetries,
+			},
+		}
 	} else {
 		fmt.Println("🤖 Using mock provider")
 		llmNode = mlgraph.NewLLMNode("llm", "mock", "mock-model-1")
@@ -99,7 +108,7 @@ func runScenario(cfg *config.Config, scenario Scenario) error {
 	// Configure LLM node
 	llmNode.OutputKey = "response"
 	llmNode.SystemPrompt = "You are a helpful AI assistant."
-	llmNode.PromptTemplate = "Please answer: {question}"
+	llmNode.PromptTemplate = "Please answer: {{.question}}"
 	llmNode.Temperature = 0.7
 	llmNode.MaxTokens = 500
 
