@@ -1,0 +1,38 @@
+run:
+  # Timeout for analysis
+  timeout: 10m
+  
+  # Include test files
+  tests: true
+  
+  # Skip directories with separate go.mod files
+  skip-dirs:
+    - examples
+
+linters:
+  # Disable all other linters first
+  disable-all: true
+  
+  # Enable only the default linters that are passing
+  enable:
+    - errcheck
+    - gosimple
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+
+linters-settings:
+  govet:
+    check-shadowing: true
+
+issues:
+  # Exclude examples directory completely
+  exclude-dirs:
+    - examples
+  
+  # Exclude test files from certain checks
+  exclude-rules:
+    - path: _test\.go
+      linters:
+        - errcheck
