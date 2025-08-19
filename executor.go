@@ -82,7 +82,7 @@ func DefaultExecutorConfig() ExecutorConfig {
 
 // NewExecutor creates a new executor
 func NewExecutor(graph *Graph[string, Node], config ExecutorConfig) *Executor {
-	return &Executor{
+	executor := &Executor{
 		graph:         graph,
 		nodeExecutor:  &DefaultNodeExecutor{},
 		controlFlow:   NewControlFlow(),
@@ -90,6 +90,36 @@ func NewExecutor(graph *Graph[string, Node], config ExecutorConfig) *Executor {
 		config:        config,
 		executedNodes: []string{},
 		errors:        []error{},
+	}
+
+	// Populate control flow with graph edges
+	executor.populateControlFlow()
+	return executor
+}
+
+// populateControlFlow transfers graph edges to the control flow system
+func (e *Executor) populateControlFlow() {
+	// Get all nodes from the graph
+	nodes := e.graph.Nodes()
+
+	// For each node, get its edges and add them to the control flow
+	for _, nodeID := range nodes {
+		edges, err := e.graph.GetEdges(nodeID)
+		if err != nil {
+			continue // Skip nodes with no edges or errors
+		}
+
+		for _, edge := range edges {
+			// Add edge to control flow router
+			config := EdgeConfig{
+				From:     edge.From,
+				To:       edge.To,
+				Type:     EdgeTypeRegular,
+				Weight:   edge.Weight,
+				Metadata: edge.Data,
+			}
+			e.controlFlow.router.AddEdge(edge.From, edge.To, config)
+		}
 	}
 }
 

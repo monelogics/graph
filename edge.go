@@ -16,6 +16,8 @@ const (
 
 // EdgeConfig contains configuration for an edge
 type EdgeConfig struct {
+	From      string
+	To        string
 	Type      EdgeType
 	Weight    float64
 	Condition func(*State) bool
@@ -123,6 +125,8 @@ func (r *EdgeRouter) AddEdge(from, to string, config EdgeConfig) {
 		r.edges[from] = []EdgeConfig{}
 	}
 	r.edges[from] = append(r.edges[from], EdgeConfig{
+		From:     from,
+		To:       to,
 		Type:     EdgeTypeRegular,
 		Weight:   config.Weight,
 		Metadata: config.Metadata,
@@ -174,9 +178,7 @@ func (r *EdgeRouter) GetNextNodes(currentNode string, state *State) ([]string, e
 			for _, edge := range edges {
 				// For regular edges, we can still apply conditions if they exist
 				if edge.Condition == nil || edge.Condition(state) {
-					// In a real implementation, we'd track the 'to' node
-					// For now, we return the edges we have
-					nextNodes = append(nextNodes, currentNode) // Placeholder
+					nextNodes = append(nextNodes, edge.To)
 				}
 			}
 		}
@@ -351,6 +353,8 @@ func (b *EdgeBuilder) Build() any {
 		return edge
 	default:
 		return EdgeConfig{
+			From:      b.from,
+			To:        b.to,
 			Type:      EdgeTypeRegular,
 			Weight:    b.weight,
 			Condition: b.condition,

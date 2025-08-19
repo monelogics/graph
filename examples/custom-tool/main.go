@@ -156,7 +156,7 @@ func main() {
 	llmNode.SystemPrompt = "You are a helpful AI assistant that analyzes search results."
 	llmNode.PromptTemplate = "Based on the following search results about {{.query}}, provide a brief analysis:\n\n{{.formatted_result}}"
 	llmNode.OutputKey = "analysis"
-	
+
 	// If Gemini is available, use it instead
 	if cfg.LLM.Gemini.Enabled && cfg.LLM.Gemini.APIKey != "" {
 		fmt.Println("🤖 Using Gemini provider for analysis")
@@ -175,7 +175,7 @@ func main() {
 	} else {
 		fmt.Println("🤖 Using mock provider for analysis (set GEMINI_API_KEY for real analysis)")
 	}
-	
+
 	g.AddNode("analyze", llmNode)
 
 	// Add quick answer node
@@ -237,11 +237,11 @@ func main() {
 
 		// Execute the graph
 		ctx := context.Background()
-		
+
 		// Execute nodes in sequence
 		nodes := []string{"start", "search", "format", "analyze", "quick_answer", "end"}
 		startTime := time.Now()
-		
+
 		for _, nodeID := range nodes {
 			node, exists := g.GetNode(nodeID)
 			if !exists {
