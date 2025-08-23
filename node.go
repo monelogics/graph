@@ -20,6 +20,7 @@ const (
 	NodeTypeConditional NodeType = "conditional"
 	NodeTypeParallel    NodeType = "parallel"
 	NodeTypeSubgraph    NodeType = "subgraph"
+	NodeTypeCode        NodeType = "code"
 )
 
 // Node represents a computational unit in the graph
@@ -956,6 +957,8 @@ func NewNodeBuilder(nodeType NodeType, id string) *NodeBuilder {
 		node = NewParallelNode(id, []string{})
 	case NodeTypeSubgraph:
 		node = NewSubgraphNode(id, "")
+	case NodeTypeCode:
+		node = NewCodeNode(id, "")
 	default:
 		return nil
 	}
@@ -980,6 +983,8 @@ func (b *NodeBuilder) WithName(name string) *NodeBuilder {
 		n.BaseNode.Name = name
 	case *SubgraphNode:
 		n.BaseNode.Name = name
+	case *CodeNode:
+		n.BaseNode.Name = name
 	}
 	return b
 }
@@ -1000,6 +1005,8 @@ func (b *NodeBuilder) WithDescription(desc string) *NodeBuilder {
 	case *ParallelNode:
 		n.BaseNode.Description = desc
 	case *SubgraphNode:
+		n.BaseNode.Description = desc
+	case *CodeNode:
 		n.BaseNode.Description = desc
 	}
 	return b

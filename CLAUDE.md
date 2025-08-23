@@ -71,6 +71,9 @@ cd examples/gemini-advanced && go run main.go
 
 # Run config example
 cd examples/config && go run main.go
+
+# Run code execution example
+cd examples/code-execution && go run main.go
 ```
 
 ## Architecture
@@ -86,6 +89,7 @@ cd examples/config && go run main.go
 - ConditionalNode: Branch based on state conditions
 - ParallelNode: Concurrent execution of multiple nodes
 - SubgraphNode: Nested graph execution
+- CodeNode: Execute code in sandboxed environments (Go, Python, JS)
 
 **State (`state.go`)**: Thread-safe shared state management with:
 - Key-value store for workflow data
@@ -110,6 +114,12 @@ cd examples/config && go run main.go
 - Registry for available tools
 - Built-in tools (file, http, math, text operations)
 - Bridge for connecting external tools
+
+**Code Package (`code/`)**: Sandboxed code execution:
+- Language-specific executors (Go, Python, JS)
+- Process isolation and resource limits
+- Security sandboxing with configurable restrictions
+- Input/output handling via JSON
 
 **Config Package (`config/`)**: Configuration management:
 - Environment-based configuration loading
@@ -150,10 +160,13 @@ Copy `.env.example` to `.env` and configure for your environment.
 ## Common Development Tasks
 
 When adding new node types:
-1. Implement the Node interface in `node.go`
-2. Add corresponding tests in `node_test.go`
-3. Update NodeType constants
-4. Consider adding builder methods to NodeBuilder
+1. Implement the Node interface in `node.go` or separate file (e.g., `code_node.go`)
+2. Add NodeType constant (e.g., `NodeTypeCode`)
+3. Update NodeBuilder's NewNodeBuilder switch statement
+4. Add to NodeBuilder's WithName and WithDescription methods
+5. Add corresponding tests (e.g., `code_node_test.go`)
+6. Create example in `examples/` directory
+7. Update documentation
 
 When adding LLM providers:
 1. Implement Provider interface in `llm/` directory
