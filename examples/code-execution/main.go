@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"log"
 
-	mlgraph "github.com/monelogics/ml-graph"
+	mlgraph "github.com/monelogics/graph"
 )
 
 func main() {
-	fmt.Println("🚀 ML-Graph Code Execution Demo")
+	fmt.Println("🚀 Graph Code Execution Demo")
 	fmt.Println("================================")
 	fmt.Println()
 
@@ -215,7 +215,7 @@ func demoDataProcessing() {
 	// Set initial state with sample text
 	state := mlgraph.NewState()
 	state.Set("document", map[string]interface{}{
-		"text": "ML-Graph is a powerful library for building AI workflows. It supports multiple node types including code execution. This enables dynamic computation within your graphs!",
+		"text": "Graph is a powerful library for building AI workflows. It supports multiple node types including code execution. This enables dynamic computation within your graphs!",
 	})
 	executor.SetState(state)
 

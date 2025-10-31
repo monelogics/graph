@@ -7,10 +7,10 @@ import (
 	"os"
 	"strings"
 
-	"github.com/monelogics/ml-graph"
-	"github.com/monelogics/ml-graph/config"
-	"github.com/monelogics/ml-graph/llm"
-	"github.com/monelogics/ml-graph/tools/builtin"
+	"github.com/monelogics/graph"
+	"github.com/monelogics/graph/config"
+	"github.com/monelogics/graph/llm"
+	"github.com/monelogics/graph/tools/builtin"
 )
 
 func main() {

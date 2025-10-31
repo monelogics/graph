@@ -1,10 +1,10 @@
-module github.com/monelogics/ml-graph/examples/code-execution
+module github.com/monelogics/graph/examples/code-execution
 
 go 1.24.1
 
-replace github.com/monelogics/ml-graph => ../..
+replace github.com/monelogics/graph => ../..
 
-require github.com/monelogics/ml-graph v0.0.0-00010101000000-000000000000
+require github.com/monelogics/graph v0.0.0-00010101000000-000000000000
 
 require (
 	cloud.google.com/go v0.115.0 // indirect

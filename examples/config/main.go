@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/monelogics/ml-graph"
+	"github.com/monelogics/graph"
 )
 
 func main() {
-	fmt.Println("ML-Graph Simple Example")
+	fmt.Println("Graph Simple Example")
 	fmt.Println("=======================")
 
 	// Create a new graph
