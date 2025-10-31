@@ -1,13 +1,9 @@
 run:
   # Timeout for analysis
   timeout: 10m
-  
+
   # Include test files
   tests: true
-  
-  # Skip directories with separate go.mod files
-  skip-dirs:
-    - examples
 
 linters:
   # Disable all other linters first
@@ -24,7 +20,7 @@ linters:
 
 linters-settings:
   govet:
-    check-shadowing: true
+    enable-all: true
 
 issues:
   # Exclude examples directory completely
