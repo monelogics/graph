@@ -1,4 +1,4 @@
-module github.com/monelogics/ml-graph
+module github.com/monelogics/graph
 
 go 1.24.1
 

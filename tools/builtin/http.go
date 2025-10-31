@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/monelogics/ml-graph/tools"
+	"github.com/monelogics/graph/tools"
 )
 
 // HTTPClient provides HTTP request capabilities
@@ -147,7 +147,7 @@ func HTTPClient() *tools.ToolBuilder {
 				"age":  30,
 			},
 			"headers": map[string]interface{}{
-				"User-Agent": "ml-graph/1.0",
+				"User-Agent": "graph/1.0",
 			},
 		}, map[string]interface{}{
 			"status_code": 200,

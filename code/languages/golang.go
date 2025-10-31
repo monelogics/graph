@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/monelogics/ml-graph/code"
+	"github.com/monelogics/graph/code"
 )
 
 // GoExecutor implements code execution for Go

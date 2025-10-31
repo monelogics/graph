@@ -71,7 +71,7 @@ func (d *DuckDuckGoTool) Search(ctx context.Context, query string) (map[string]i
 	}
 
 	// Set user agent (required by DuckDuckGo API)
-	req.Header.Set("User-Agent", "ML-Graph/1.0")
+	req.Header.Set("User-Agent", "Graph/1.0")
 
 	// Execute request
 	resp, err := d.httpClient.Do(req)

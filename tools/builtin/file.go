@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/monelogics/ml-graph/tools"
+	"github.com/monelogics/graph/tools"
 )
 
 // FileReader reads files from the filesystem
