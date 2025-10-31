@@ -38,6 +38,14 @@ __debug_bin
 /dist/
 /build/
 
+# Example binaries
+examples/*/demo
+examples/*/config
+examples/*/code-execution
+examples/*/gemini-simple
+examples/*/gemini-advanced
+examples/*/custom-tool
+
 # Coverage reports
 coverage.txt
 coverage.html
