@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-ML-Graph is a Go library for building stateful, multi-agent workflows with Large Language Models (LLMs). It provides a graph-based approach to orchestrating complex AI agent interactions, inspired by LangGraph.
+Graph is a Go library for building stateful, multi-agent workflows with Large Language Models (LLMs). It provides a graph-based approach to orchestrating complex AI agent interactions, inspired by LangGraph.
 
 ## Development Commands
 

@@ -1,6 +1,6 @@
-# ML-Graph: A Go Implementation of LangGraph
+# Graph: A Go Implementation of LangGraph
 
-ML-Graph is a Go library for building stateful, multi-agent workflows with Large Language Models (LLMs). Inspired by LangGraph, it provides a graph-based approach to orchestrating complex AI agent interactions with support for conditional logic, parallel execution, and state management.
+Graph is a Go library for building stateful, multi-agent workflows with Large Language Models (LLMs). Inspired by LangGraph, it provides a graph-based approach to orchestrating complex AI agent interactions with support for conditional logic, parallel execution, and state management.
 
 ## Features
 
@@ -18,12 +18,12 @@ ML-Graph is a Go library for building stateful, multi-agent workflows with Large
 ## Installation
 
 ```bash
-go get github.com/monelogics/ml-graph
+go get github.com/monelogics/graph
 ```
 
 ## Configuration
 
-Before using ML-Graph, you'll need to configure API keys for LLM providers:
+Before using Graph, you'll need to configure API keys for LLM providers:
 
 1. Copy the environment example file:
    ```bash
@@ -42,7 +42,7 @@ Before using ML-Graph, you'll need to configure API keys for LLM providers:
 
 3. Load configuration in your application:
    ```go
-   import "github.com/monelogics/ml-graph/config"
+   import "github.com/monelogics/graph/config"
    
    cfg, err := config.LoadFromEnv()
    if err != nil {
@@ -64,7 +64,7 @@ import (
     "fmt"
     "log"
     
-    "github.com/monelogics/ml-graph"
+    "github.com/monelogics/graph"
 )
 
 func main() {
@@ -124,7 +124,7 @@ import (
     "fmt"
     "log"
     
-    "github.com/monelogics/ml-graph"
+    "github.com/monelogics/graph"
 )
 
 func main() {
@@ -221,7 +221,7 @@ func main() {
 
 ### Nodes
 
-Nodes are the computational units of your graph. ML-Graph supports several node types:
+Nodes are the computational units of your graph. Graph supports several node types:
 
 - **StartNode**: Marks the beginning of execution
 - **EndNode**: Marks the end of execution
