@@ -7,7 +7,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/monelogics/ml-graph/tools"
+	"github.com/monelogics/graph/tools"
 )
 
 // Calculator provides basic arithmetic operations

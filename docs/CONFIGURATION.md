@@ -1,10 +1,10 @@
 # Configuration Guide
 
-This guide explains how to configure ML-Graph for your environment and use case.
+This guide explains how to configure Graph for your environment and use case.
 
 ## Environment Variables
 
-ML-Graph uses environment variables for configuration. Copy `.env.example` to `.env` and customize the values for your environment:
+Graph uses environment variables for configuration. Copy `.env.example` to `.env` and customize the values for your environment:
 
 ```bash
 cp .env.example .env
@@ -14,7 +14,7 @@ cp .env.example .env
 
 ### 1. LLM Provider Configuration
 
-Configure one or more LLM providers to use with ML-Graph.
+Configure one or more LLM providers to use with Graph.
 
 #### Gemini (Google AI)
 
@@ -60,7 +60,7 @@ Configure built-in tools and external API integrations.
 ```bash
 HTTP_TIMEOUT=30s
 HTTP_MAX_RETRIES=3
-HTTP_USER_AGENT=ml-graph/1.0
+HTTP_USER_AGENT=graph/1.0
 ```
 
 #### File System Tools
@@ -156,7 +156,7 @@ import (
     "fmt"
     "log"
     
-    "github.com/monelogics/ml-graph/config"
+    "github.com/monelogics/graph/config"
 )
 
 func main() {
@@ -187,8 +187,8 @@ import (
     "fmt"
     "log"
     
-    "github.com/monelogics/ml-graph/config"
-    "github.com/monelogics/ml-graph/llm"
+    "github.com/monelogics/graph/config"
+    "github.com/monelogics/graph/llm"
 )
 
 func main() {

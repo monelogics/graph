@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/monelogics/ml-graph/code"
-	"github.com/monelogics/ml-graph/code/languages"
+	"github.com/monelogics/graph/code"
+	"github.com/monelogics/graph/code/languages"
 )
 
 // CodeLanguage represents supported programming languages

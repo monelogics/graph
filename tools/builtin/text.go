@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/monelogics/ml-graph/tools"
+	"github.com/monelogics/graph/tools"
 )
 
 // TextTransformer provides various text transformation operations

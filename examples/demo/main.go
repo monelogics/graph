@@ -6,13 +6,13 @@ import (
 	"log"
 	"strings"
 
-	"github.com/monelogics/ml-graph"
-	"github.com/monelogics/ml-graph/config"
-	"github.com/monelogics/ml-graph/tools/builtin"
+	"github.com/monelogics/graph"
+	"github.com/monelogics/graph/config"
+	"github.com/monelogics/graph/tools/builtin"
 )
 
 func main() {
-	fmt.Println("🚀 ML-Graph Simple Demo")
+	fmt.Println("🚀 Graph Simple Demo")
 	fmt.Println("=====================")
 	fmt.Println("This demo works without API keys using mock providers")
 	fmt.Println()

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/monelogics/ml-graph/code"
+	"github.com/monelogics/graph/code"
 )
 
 // GoExecutor implements code execution for Go
@@ -41,14 +41,14 @@ func (e *GoExecutor) Execute(ctx context.Context, req *code.ExecutionRequest) (*
 	// Create working directory
 	workDir := req.WorkDir
 	if workDir == "" {
-		dir, err := e.CreateWorkDir(req.PreserveWorkDir)
+		dir, err := e.BaseExecutor.CreateWorkDir(req.PreserveWorkDir)
 		if err != nil {
 			return nil, fmt.Errorf("failed to create work directory: %w", err)
 		}
 		workDir = dir
 
 		if !req.PreserveWorkDir {
-			defer e.CleanupWorkDir()
+			defer e.BaseExecutor.CleanupWorkDir()
 		}
 	}
 

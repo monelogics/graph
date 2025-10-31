@@ -1,6 +1,6 @@
 # Examples
 
-This directory contains example applications demonstrating various features of ML-Graph. Each example is in its own directory with independent dependencies.
+This directory contains example applications demonstrating various features of Graph. Each example is in its own directory with independent dependencies.
 
 ## Running Examples
 

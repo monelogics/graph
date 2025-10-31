@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/monelogics/ml-graph/llm"
+	"github.com/monelogics/graph/llm"
 )
 
 // NodeType represents the type of a node

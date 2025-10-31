@@ -10,7 +10,7 @@ import (
 	"github.com/joho/godotenv"
 )
 
-// Config holds all configuration for ML-Graph
+// Config holds all configuration for Graph
 type Config struct {
 	// LLM Provider Configuration
 	LLM LLMConfig `json:"llm"`
@@ -202,7 +202,7 @@ func LoadFromEnv() (*Config, error) {
 			HTTP: HTTPToolConfig{
 				Timeout:    getEnvDuration("HTTP_TIMEOUT", 30*time.Second),
 				MaxRetries: getEnvInt("HTTP_MAX_RETRIES", 3),
-				UserAgent:  getEnv("HTTP_USER_AGENT", "ml-graph/1.0"),
+				UserAgent:  getEnv("HTTP_USER_AGENT", "graph/1.0"),
 			},
 			File: FileToolConfig{
 				AllowRead:   getEnvBool("FS_ALLOW_READ", true),

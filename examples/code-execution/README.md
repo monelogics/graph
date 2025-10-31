@@ -1,6 +1,6 @@
 # Code Execution Example
 
-This example demonstrates the CodeNode feature in ML-Graph, which allows you to execute code dynamically within your workflow graphs.
+This example demonstrates the CodeNode feature in Graph, which allows you to execute code dynamically within your workflow graphs.
 
 ## Features Demonstrated
 
@@ -8,7 +8,7 @@ This example demonstrates the CodeNode feature in ML-Graph, which allows you to 
 2. **Data Processing**: Text analysis and statistics
 3. **Conditional Logic**: Grade calculation with conditional branching
 4. **Dynamic Code Generation**: Generate and execute code based on runtime parameters
-5. **Integration**: Combining code execution with other ML-Graph nodes
+5. **Integration**: Combining code execution with other Graph nodes
 
 ## Running the Example
 
